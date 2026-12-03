@@ -68,6 +68,16 @@ bool Game::init()
         characterMesh
     );
 
+    auto playerMesh = std::make_shared<eeng::RenderableMesh>();
+
+    playerMesh->load("assets/Amy/Ch46_nonPBR.fbx", false);
+
+    playerMesh->load("assets/Amy/idle.fbx", true);
+    playerMesh->load("assets/Amy/walking.fbx", true);
+    playerMesh->load("assets/Amy/waving.fbx", true);
+
+    playerMesh->removeTranslationKeys("mixamorig:Hips");
+    
     // Playable Amy
     auto& amy3Transform = registry.emplace<TransformComponent>(moveableAmy);
     amy3Transform.position = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -76,12 +86,14 @@ bool Game::init()
 
     registry.emplace<MeshComponent>(
         moveableAmy,
-        characterMesh
+        playerMesh
     );
 
     registry.emplace<LinearVelocityComponent>(moveableAmy);
     registry.emplace<PlayerControllerComponent>(moveableAmy);
     registry.emplace<CameraComponent>(moveableAmy);
+
+    registry.emplace<AnimationComponent>(moveableAmy);
 
     //Horse 1 & 2
     auto& horseTransform = registry.emplace<TransformComponent>(horse);
@@ -186,6 +198,8 @@ bool Game::init()
     //    35.0f, { 0, 1, 0 },
     //    { 0.01f, 0.01f, 0.01f });
 
+    characterMesh->animate(-1, 0.0f);
+
     return true;
 }
 
@@ -198,7 +212,20 @@ void Game::update(
     npcControllerSystem.update(registry, deltaTime);
     movementSystem.update(registry, deltaTime);
     cameraSystem.update(registry, input, camera);
+
+    animationSystem.update(registry, deltaTime);
     //updateCamera(input);
+
+    using Key = eeng::InputManager::Key;
+
+    bool skeletonKeyPressed = input->IsKeyPressed(Key::B);
+
+    if (skeletonKeyPressed && !skeletonKeyPreviouslyPressed)
+    {
+        drawSkeleton = !drawSkeleton;
+    }
+
+    skeletonKeyPreviouslyPressed = skeletonKeyPressed;
 
     //updatePlayer(deltaTime, input);
 
@@ -366,6 +393,60 @@ void Game::render(
         shapeRenderer->pop_states<glm::mat4>();
     }
 #endif
+    if (drawSkeleton)
+    {
+        auto view = registry.view<
+            TransformComponent,
+            MeshComponent>();
+
+        for (auto entity : view)
+        {
+            auto& transform = view.get<TransformComponent>(entity);
+
+            auto& meshComponent = view.get<MeshComponent>(entity);
+
+            auto& mesh = meshComponent.mesh;
+
+            if (!mesh || mesh->boneMatrices.empty())
+            {
+                continue;
+            }
+
+            glm::mat4 worldMatrix{ 1.0f };
+
+            worldMatrix = glm::translate(worldMatrix, transform.position);
+
+            worldMatrix = glm::rotate(worldMatrix, transform.rotationY, glm_aux::vec3_010);
+
+            worldMatrix = glm::scale(worldMatrix, transform.scale);
+
+            for (size_t i = 0; i < mesh->boneMatrices.size(); i++)
+            {
+                auto IBverse = glm::inverse(mesh->m_bones[i].inversebind_tfm);
+
+                glm::mat4 global = worldMatrix * mesh->boneMatrices[i] * IBverse;
+
+                glm::vec3 pos = glm::vec3(global[3]);
+
+                glm::vec3 right = glm::normalize(glm::vec3(global[0]));
+                glm::vec3 up = glm::normalize(glm::vec3(global[1]));
+                glm::vec3 fwd = glm::normalize(glm::vec3(global[2]));
+
+                shapeRenderer->push_states(ShapeRendering::Color4u::Red);
+                shapeRenderer->push_line(pos, pos + axisLen * right);
+
+                shapeRenderer->push_states(ShapeRendering::Color4u::Green);
+                shapeRenderer->push_line(pos, pos + axisLen * up);
+
+                shapeRenderer->push_states(ShapeRendering::Color4u::Blue);
+                shapeRenderer->push_line(pos, pos + axisLen * fwd);
+
+                shapeRenderer->pop_states <ShapeRendering::Color4u>();
+                shapeRenderer->pop_states <ShapeRendering::Color4u>();
+                shapeRenderer->pop_states <ShapeRendering::Color4u>();
+            }
+        }
+    }
 
     // Draw shape batches (lines etc)
     shapeRenderer->render(matrices.P * matrices.V);
@@ -518,6 +599,46 @@ void Game::renderUI()
         }
         ImGui::PopStyleColor(2);
     }
+
+    ImGui::Begin("Animation ECS");
+
+    auto animationView = registry.view<AnimationComponent>();
+
+    for (auto& entity : animationView)
+    {
+        auto& animation = animationView.get<AnimationComponent>(entity);
+
+        ImGui::SliderFloat(
+            "Blend factor",
+            &animation.blendFactor,
+            0.0f,
+            1.0f
+        );
+
+        ImGui::Checkbox(
+            "Use Layering",
+            &animation.useLayering
+        );
+
+        ImGui::SliderInt(
+            "Base Animation",
+            &animation.baseAnimation,
+            1,
+            3
+        );
+
+        ImGui::SliderInt(
+            "Secondary Animation",
+            &animation.secondaryAnimation,
+            1,
+            3
+        );
+
+        break;
+    }
+
+    ImGui::End();
+
 }
 
 void Game::destroy()

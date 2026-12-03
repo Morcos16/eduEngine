@@ -38,3 +38,9 @@ class CameraSystem
 public:
 	void update(entt::registry& registry, InputManagerPtr input, Camera& camera);
 };
+
+class AnimationSystem
+{
+public:
+	void update(entt::registry& registry, float dt);
+};

@@ -50,6 +50,7 @@ private:
     PlayerControllerSystem playerControllerSystem;
     NPCControllerSystem npcControllerSystem;
     CameraSystem cameraSystem;
+    AnimationSystem animationSystem;
 
     // Camera
     Camera camera;
@@ -132,6 +133,11 @@ private:
     // Stats
     int drawcallCount = 0;
 
+
+    //skeleton debugging
+    bool drawSkeleton{ true };
+    bool skeletonKeyPreviouslyPressed{ false };
+    float axisLen{ 0.5f };
     /// @brief Placeholder system for updating the camera position based on inputs
     /// @param input Input from mouse, keyboard and controllers
     /*void updateCamera(

@@ -50,4 +50,16 @@ struct CameraComponent
 
 	glm::ivec2 mouse_xy_prev{ -1, -1 };
 };
+
+struct AnimationComponent
+{
+	int baseAnimation{ 1 };
+	int secondaryAnimation{ 2 };
+
+	float blendFactor{ 0.0f };
+
+	bool useLayering{ false };
+
+	float time{ 0.0f };
+};
 #endif

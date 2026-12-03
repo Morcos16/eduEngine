@@ -8,6 +8,7 @@
 #include "InputManager.hpp"
 #include "glmcommon.hpp"
 #include "Camera.hpp"
+#include "RenderableMesh.hpp"
 
 void MovementSystem::update(entt::registry& registry, float dt) 
 {
@@ -147,5 +148,47 @@ void CameraSystem::update(entt::registry& registry, InputManagerPtr input, Camer
         camera.pos = camera.lookAt + glm::vec3(rotatedPos);
 
         break;
+    }
+}
+
+void AnimationSystem::update(entt::registry& registry, float dt)
+{
+    auto view = registry.view<MeshComponent, AnimationComponent>();
+
+    for (auto entity : view)
+    {
+        auto& mesh = view.get <MeshComponent>(entity);
+        auto& animation = view.get<AnimationComponent>(entity);
+
+        if (!mesh.mesh)
+            continue;
+
+        animation.time += dt;
+
+        if (animation.useLayering)
+        {
+            eeng::AnimationBranchDesc upperBodyFilter;
+
+            upperBodyFilter.root_node_name = "mixamorig:Spine";
+
+            upperBodyFilter.mode = eeng::AnimationBranchDesc::Mode::IncludeSubtree;
+
+            mesh.mesh->animateBlend(
+                animation.baseAnimation,
+                animation.secondaryAnimation,
+                animation.time,
+                animation.time,
+                upperBodyFilter
+            );
+        }
+        else
+        {
+            mesh.mesh->animateBlend(animation.baseAnimation, 
+                animation.secondaryAnimation, 
+                animation.time, 
+                animation.time, 
+                animation.blendFactor
+            );
+        }
     }
 }
