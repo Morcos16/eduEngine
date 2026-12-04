@@ -61,5 +61,11 @@ struct AnimationComponent
 	bool useLayering{ false };
 
 	float time{ 0.0f };
+
+	bool useSpeedBlending{ false };
+
+	float speed{ 0.0f };
+	float walkSpeed{ 4.0f };
+	float runSpeed{ 7.5f };
 };
 #endif

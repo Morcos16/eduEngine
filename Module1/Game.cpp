@@ -75,6 +75,7 @@ bool Game::init()
     playerMesh->load("assets/Amy/idle.fbx", true);
     playerMesh->load("assets/Amy/walking.fbx", true);
     playerMesh->load("assets/Amy/waving.fbx", true);
+    playerMesh->load("assets/Amy/running.fbx", true);
 
     playerMesh->removeTranslationKeys("mixamorig:Hips");
     
@@ -615,23 +616,40 @@ void Game::renderUI()
             1.0f
         );
 
+        ImGui::SliderFloat(
+            "Reference walk speed",
+            &animation.walkSpeed,
+            0.1f,
+            10.0f
+        );
+
         ImGui::Checkbox(
             "Use Layering",
             &animation.useLayering
+        );
+
+        ImGui::Checkbox(
+            "Speed-based blending",
+            &animation.useSpeedBlending
         );
 
         ImGui::SliderInt(
             "Base Animation",
             &animation.baseAnimation,
             1,
-            3
+            4
         );
 
         ImGui::SliderInt(
             "Secondary Animation",
             &animation.secondaryAnimation,
             1,
-            3
+            4
+        );
+
+        ImGui::Text(
+            "Current speed: %.2f",
+            animation.speed
         );
 
         break;

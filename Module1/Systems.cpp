@@ -165,6 +165,41 @@ void AnimationSystem::update(entt::registry& registry, float dt)
 
         animation.time += dt;
 
+        if (animation.useSpeedBlending && !animation.useLayering)
+        {
+            auto* velocity = registry.try_get<LinearVelocityComponent>(entity);
+
+            if (velocity)
+            {
+                animation.speed = glm::length(velocity->velocity);
+
+                if (animation.speed <= animation.walkSpeed)
+                {
+                    animation.baseAnimation = 1;
+                    animation.secondaryAnimation = 2;
+
+                    animation.blendFactor = glm::clamp(
+                        animation.speed / animation.walkSpeed,
+                        0.0f,
+                        1.0f
+                    );
+                }
+                else
+                {
+                    animation.baseAnimation = 2;
+                    animation.secondaryAnimation = 4;
+
+                    animation.blendFactor = glm::clamp(
+                        animation.speed - animation.walkSpeed / 
+                        animation.runSpeed - animation.walkSpeed,
+                        0.0f,
+                        1.0f
+                    );
+                }
+
+            }
+        }
+
         if (animation.useLayering)
         {
             eeng::AnimationBranchDesc upperBodyFilter;
