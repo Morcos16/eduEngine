@@ -15,15 +15,6 @@ bool Game::init()
     shapeRenderer = std::make_shared<ShapeRendering::ShapeRenderer>();
     shapeRenderer->init();
 
-    // Do some entt stuff
-    //entity_registry = std::make_shared<entt::registry>();
-    //auto ent1 = entity_registry->create();
-    //struct Tfm
-    //{
-    //    float x, y, z;
-    //};
-    //entity_registry->emplace<Tfm>(ent1, Tfm{});
-
     auto amy = registry.create();
     auto amy2 = registry.create();
     auto moveableAmy = registry.create();
@@ -184,21 +175,6 @@ bool Game::init()
     characterMesh->removeTranslationKeys("mixamorig:Hips");
 #endif
 
-    //grassWorldMatrix = glm_aux::TRS(
-    //    { 0.0f, 0.0f, 0.0f },
-    //    0.0f, { 0, 1, 0 },
-    //    { 100.0f, 100.0f, 100.0f });
-
-    //horseWorldMatrix = glm_aux::TRS(
-    //    { 30.0f, 0.0f, -35.0f },
-    //    35.0f, { 0, 1, 0 },
-    //    { 0.01f, 0.01f, 0.01f });
-
-    //foxWorldMatrix = glm_aux::TRS(
-    //    { 30.0f, 0.0f, 35.0f },
-    //    35.0f, { 0, 1, 0 },
-    //    { 0.01f, 0.01f, 0.01f });
-
     characterMesh->animate(-1, 0.0f);
 
     return true;
@@ -233,21 +209,6 @@ void Game::update(
     pointlight.pos = glm::vec3(
         glm_aux::R(time * 0.1f, { 0.0f, 1.0f, 0.0f }) *
         glm::vec4(100.0f, 100.0f, 100.0f, 1.0f));
-
-    //characterWorldMatrix1 = glm_aux::TRS(
-    //    player.pos,
-    //    0.0f, { 0, 1, 0 },
-    //    { 0.03f, 0.03f, 0.03f });
-
-    //characterWorldMatrix2 = glm_aux::TRS(
-    //    { -3, 0, 0 },
-    //    time * glm::radians(50.0f), { 0, 1, 0 },
-    //    { 0.03f, 0.03f, 0.03f });
-
-    //characterWorldMatrix3 = glm_aux::TRS(
-    //    { 3, 0, 0 },
-    //    time * glm::radians(50.0f), { 0, 1, 0 },
-    //    { 0.03f, 0.03f, 0.03f });
 
     // Intersect player view ray with AABBs of other objects 
     // Intersection results are stored in the ray's point_of_contact and can be used for picking, shooting, etc.
@@ -293,60 +254,14 @@ void Game::render(
     // Begin rendering pass
     forwardRenderer->beginPass(matrices.P, matrices.V, pointlight.pos, pointlight.color, camera.pos);
 
-    //temp<
-    //auto view = registry.view<TransformComponent, MeshComponent>();
-
-    //for (auto entity : view) 
-    //{
-    //    auto& transform = view.get<TransformComponent>(entity);
-    //    auto& mesh = view.get<MeshComponent>(entity);
-    //    
-    //    glm::mat4 worldMatrix{ 1.0f };
-    //    worldMatrix = glm::translate(worldMatrix, transform.position);
-    //    worldMatrix = glm::rotate(worldMatrix, transform.rotationY, glm::vec3(0, 1, 0));
-    //    worldMatrix = glm::scale(worldMatrix, transform.scale);
-
-    //    forwardRenderer->renderMesh(mesh.mesh, worldMatrix);
-    //}
-    //temp>
-
     renderSystem.render(registry, forwardRenderer.get(), transformUtils);
 
-    // Grass
-    /*forwardRenderer->renderMesh(grassMesh, grassWorldMatrix);
-    grass_aabb = grassMesh->m_model_aabb.post_transform(grassWorldMatrix);*/
-
-    // Horse
-    /*horseMesh->animate(3, time);
-    forwardRenderer->renderMesh(horseMesh, horseWorldMatrix);
-    horse_aabb = horseMesh->m_model_aabb.post_transform(horseWorldMatrix);*/
-
-    // Fox
-    /*foxMesh->animate(3, time);
-    forwardRenderer->renderMesh(foxMesh, foxWorldMatrix);
-    fox_aabb = foxMesh->m_model_aabb.post_transform(foxWorldMatrix);*/
-
-    // Character, instance 1 (middle, moving) - single clip demo
-    /*characterMesh->animate(middleCharacterAnimIndex, time * characterAnimSpeed);
-    forwardRenderer->renderMesh(characterMesh, characterWorldMatrix1);
-    character_aabb1 = characterMesh->m_model_aabb.post_transform(characterWorldMatrix1);*/
-
-    // Character, instance 2 (left) - two-clip full-body blend
-    // Explanation: Both 'idle' and 'walk' clips are applied to the entire skeleton with a blend factor.
-    /*characterMesh->animateBlend(1, 2, time, time, leftCharacterAnimBlend);
-    forwardRenderer->renderMesh(characterMesh, characterWorldMatrix2);
-    character_aabb2 = characterMesh->m_model_aabb.post_transform(characterWorldMatrix2);*/
-
-    // Character, instance 3 (right) - filtered walk + wave
     // Explanation: Nodes in the "mixamorig:Spine" branch (upper body) gets the 'wave' clip, while the rest (lower body) gets the 'walk' clip.
     eeng::AnimationBranchDesc upperBodyFilter;
     upperBodyFilter.root_node_name = "mixamorig:Spine";
     upperBodyFilter.mode = rightCharacterSubtreeUsesWave
         ? eeng::AnimationBranchDesc::Mode::IncludeSubtree
         : eeng::AnimationBranchDesc::Mode::ExcludeSubtree;
-    //characterMesh->animateBlend(2 /* walk */, 3 /* wave */, time, time, upperBodyFilter);
-    //forwardRenderer->renderMesh(characterMesh, characterWorldMatrix3);
-    //character_aabb3 = characterMesh->m_model_aabb.post_transform(characterWorldMatrix3);
 
     // End rendering pass
     drawcallCount = forwardRenderer->endPass();
@@ -657,54 +572,3 @@ void Game::destroy()
 {
 
 }
-
-//void Game::updateCamera(
-//    InputManagerPtr input)
-//{
-//    // Fetch mouse and compute movement since last frame
-//    auto mouse = input->GetMouseState();
-//    glm::ivec2 mouse_xy{ mouse.x, mouse.y };
-//    glm::ivec2 mouse_xy_diff{ 0, 0 };
-//    if (mouse.leftButton && camera.mouse_xy_prev.x >= 0)
-//        mouse_xy_diff = camera.mouse_xy_prev - mouse_xy;
-//    camera.mouse_xy_prev = mouse_xy;
-//
-//    // Update camera rotation from mouse movement
-//    camera.yaw += mouse_xy_diff.x * camera.sensitivity;
-//    camera.pitch += mouse_xy_diff.y * camera.sensitivity;
-//    camera.pitch = glm::clamp(camera.pitch, -glm::radians(89.0f), 0.0f);
-//
-//    // Update camera position
-//    const glm::vec4 rotatedPos = glm_aux::R(camera.yaw, camera.pitch) * glm::vec4(0.0f, 0.0f, camera.distance, 1.0f);
-//    camera.pos = camera.lookAt + glm::vec3(rotatedPos);
-//}
-
-//void Game::updatePlayer(
-//    float deltaTime,
-//    InputManagerPtr input)
-//{
-//    // Fetch keys relevant for player movement
-//    using Key = eeng::InputManager::Key;
-//    bool W = input->IsKeyPressed(Key::W);
-//    bool A = input->IsKeyPressed(Key::A);
-//    bool S = input->IsKeyPressed(Key::S);
-//    bool D = input->IsKeyPressed(Key::D);
-//
-//    // Compute vectors in the local space of the player
-//    player.fwd = glm::vec3(glm_aux::R(camera.yaw, glm_aux::vec3_010) * glm::vec4(0.0f, 0.0f, -1.0f, 0.0f));
-//    player.right = glm::cross(player.fwd, glm_aux::vec3_010);
-//
-//    // Compute the total movement as a 3D vector
-//    auto movement =
-//        player.fwd * player.velocity * deltaTime * ((W ? 1.0f : 0.0f) + (S ? -1.0f : 0.0f)) +
-//        player.right * player.velocity * deltaTime * ((A ? -1.0f : 0.0f) + (D ? 1.0f : 0.0f));
-//
-//    // Update player position and forward view ray
-//    player.pos += movement;
-//    player.viewRay = glm_aux::Ray{ player.pos + glm::vec3(0.0f, 2.0f, 0.0f), player.fwd };
-//
-//    // Update camera to track the player
-//    camera.lookAt += movement;
-//    camera.pos += movement;
-//
-//}
