@@ -56,6 +56,11 @@ struct AnimationComponent
 	int baseAnimation{ 1 };
 	int secondaryAnimation{ 2 };
 
+	int idleAnimInt{ 1 };
+	int walkingAnimInt{ 2 };
+	int wavingAnimInt{ 3 };
+	int runningAnimInt{ 4 };
+
 	float blendFactor{ 0.0f };
 
 	bool useLayering{ false };

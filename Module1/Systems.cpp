@@ -175,8 +175,8 @@ void AnimationSystem::update(entt::registry& registry, float dt)
 
                 if (animation.speed <= animation.walkSpeed)
                 {
-                    animation.baseAnimation = 1;
-                    animation.secondaryAnimation = 2;
+                    animation.baseAnimation = animation.idleAnimInt;
+                    animation.secondaryAnimation = animation.walkingAnimInt;
 
                     animation.blendFactor = glm::clamp(
                         animation.speed / animation.walkSpeed,
@@ -186,8 +186,8 @@ void AnimationSystem::update(entt::registry& registry, float dt)
                 }
                 else
                 {
-                    animation.baseAnimation = 2;
-                    animation.secondaryAnimation = 4;
+                    animation.baseAnimation = animation.walkingAnimInt;
+                    animation.secondaryAnimation = animation.runningAnimInt;
 
                     animation.blendFactor = glm::clamp(
                         animation.speed - animation.walkSpeed / 
