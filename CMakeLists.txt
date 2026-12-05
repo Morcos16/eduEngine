@@ -200,6 +200,7 @@ add_executable(Module1
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ShapeRenderer.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Log.cpp
     Module1/TransformUtils.cpp
+    Module1/SceneInit.cpp
      "Module1/Systems.cpp")
 
 set_target_properties(Module1 PROPERTIES

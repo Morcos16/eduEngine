@@ -10,6 +10,7 @@
 #include "Systems.hpp"
 #include "Camera.hpp"
 #include "TransformUtils.hpp"
+#include "SceneInit.hpp"
 
 /// @brief A Game may hold, update and render 3D geometry and GUI elements
 class Game : public eeng::GameBase
@@ -54,6 +55,7 @@ private:
     AnimationSystem animationSystem;
 
     TransformUtils transformUtils;
+    SceneInit sceneInit;
     // Camera
     Camera camera;
 
@@ -84,9 +86,6 @@ private:
         glm::vec3 pos;
         glm::vec3 color{ 1.0f, 1.0f, 0.8f };
     } pointlight;
-
-    // Game meshes
-    std::shared_ptr<eeng::RenderableMesh> characterMesh;
 
     // Game entity AABBs (for collision detection or visualization)
     eeng::AABB character_aabb1, character_aabb2, character_aabb3, horse_aabb, fox_aabb, grass_aabb;
