@@ -9,6 +9,7 @@
 #include "glmcommon.hpp"
 #include "Camera.hpp"
 #include "RenderableMesh.hpp"
+#include "TransformUtils.hpp"
 
 void MovementSystem::update(entt::registry& registry, float dt) 
 {
@@ -23,7 +24,7 @@ void MovementSystem::update(entt::registry& registry, float dt)
     }
 }
 
-void RenderSystem::render(entt::registry& registry, eeng::ForwardRenderer* forwardRenderer) 
+void RenderSystem::render(entt::registry& registry, eeng::ForwardRenderer* forwardRenderer, TransformUtils transformUtils) 
 {
     auto view = registry.view<TransformComponent, MeshComponent>();
 
@@ -32,10 +33,7 @@ void RenderSystem::render(entt::registry& registry, eeng::ForwardRenderer* forwa
         auto& transform = view.get<TransformComponent>(entity);
         auto& mesh = view.get<MeshComponent>(entity);
 
-        glm::mat4 worldMatrix{ 1.0f };
-        worldMatrix = glm::translate(worldMatrix, transform.position);
-        worldMatrix = glm::rotate(worldMatrix, transform.rotationY, glm_aux::vec3_010);
-        worldMatrix = glm::scale(worldMatrix, transform.scale);
+        glm::mat4 worldMatrix = transformUtils.CreateWorldMatrix(transform);
 
         forwardRenderer->renderMesh(mesh.mesh, worldMatrix);
     }
@@ -175,7 +173,7 @@ void AnimationSystem::update(entt::registry& registry, float dt)
 
                 if (animation.speed <= animation.walkSpeed)
                 {
-                    animation.baseAnimation = animation.idleAnimInt;
+                    animation.baseAnimation = animation.ideAnimInt;
                     animation.secondaryAnimation = animation.walkingAnimInt;
 
                     animation.blendFactor = glm::clamp(

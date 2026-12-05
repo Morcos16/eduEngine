@@ -3,6 +3,7 @@
 #include <entt/entt.hpp>
 #include "InputManager.hpp"
 #include "Camera.hpp"
+#include "TransformUtils.hpp"
 
 namespace eeng 
 {
@@ -18,7 +19,7 @@ public:
 class RenderSystem 
 {
 public: 
-	void render(entt::registry& registry, eeng::ForwardRenderer* forwardrenderer);
+	void render(entt::registry& registry, eeng::ForwardRenderer* forwardrenderer, TransformUtils transformUtils);
 };
 
 class PlayerControllerSystem

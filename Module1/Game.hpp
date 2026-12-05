@@ -9,6 +9,7 @@
 #include "ShapeRenderer.hpp"
 #include "Systems.hpp"
 #include "Camera.hpp"
+#include "TransformUtils.hpp"
 
 /// @brief A Game may hold, update and render 3D geometry and GUI elements
 class Game : public eeng::GameBase
@@ -52,6 +53,7 @@ private:
     CameraSystem cameraSystem;
     AnimationSystem animationSystem;
 
+    TransformUtils transformUtils;
     // Camera
     Camera camera;
 
