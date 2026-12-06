@@ -27,13 +27,15 @@ bool Game::init()
     eventQueue.RegisterObserver(&testObserver1);
     eventQueue.ProcessEvent();
 
-    Event event1(1, 10, 100);
-    Event event2(2, 20, 200);
-    Event event3(3, 30, 300);
+    Event event1(Event::EventType::ChangePlayerSpeed, entt::null, 5.75f);
+    Event event2(Event::EventType::ChangeNPCSpeed, entt::null, 100);
+    Event event3(Event::EventType::AnimationFInished, entt::null, true);
+    Event event4(Event::EventType::CollisionDetected, entt::null, glm::vec3(10, 0, 30));
 
     eventQueue.AddToQueue(event1);
     eventQueue.AddToQueue(event2);
     eventQueue.AddToQueue(event3);
+    eventQueue.AddToQueue(event4);
 
     eventQueue.ProcessEvent();
     eventQueue.ProcessEvent();

@@ -1,11 +1,26 @@
 #pragma once
 
+#include <entt/entt.hpp>
+#include "glmcommon.hpp"
+#include <variant>
+
 class Event
 {
 public:
-	int eventType;
 
-	int id;
+	enum class EventType
+	{
+		PlayerSpeedChanged,
+		ChangePlayerSpeed,
+		NPCSpeedChanged,
+		ChangeNPCSpeed,
+		CollisionDetected,
+		AnimationFInished
+	};
 
-	int value;
+	EventType eventType;
+
+	entt::entity id;
+
+	std::variant<int, float, bool, glm::vec3> value;
 };

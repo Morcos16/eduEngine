@@ -9,9 +9,9 @@ void Subject::RegisterObserver(Observer* observer)
 	if (observer == nullptr)
 		return;
 
-	bool alreadyExists = std::find(observers.begin(), observers.end(), observer) == observers.end();
+	bool unique = std::find(observers.begin(), observers.end(), observer) == observers.end();
 	
-	if (alreadyExists)
+	if (unique)
 		observers.push_back(observer);
 }
 
@@ -20,10 +20,10 @@ void Subject::UnregisterObserver(Observer* observer)
 	std::erase(observers, observer);
 }
 
-void Subject::NotifyObservers(int eventType, int id, int value)
+void Subject::NotifyObservers(const Event& event)
 {
 	for (Observer* ob : observers)
 	{
-		ob->OnNotify(eventType, id, value);
+		ob->OnNotify(event);
 	}
 }

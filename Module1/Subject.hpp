@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Observer.hpp"
+#include "Event.hpp"
 #include <vector>
 
 class Subject
@@ -13,5 +14,5 @@ public:
 
 	void UnregisterObserver(Observer* observer);
 
-	void NotifyObservers(int eventType, int id, int value);
+	void NotifyObservers(const Event& event);
 };

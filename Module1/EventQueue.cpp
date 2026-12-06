@@ -30,6 +30,6 @@ void EventQueue::ProcessEvent()
 
 		eventQueue.pop();
 
-		subject.NotifyObservers(event.eventType, event.id, event.value);
+		subject.NotifyObservers(event);
 	}
 }
