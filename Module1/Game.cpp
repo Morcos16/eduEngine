@@ -8,7 +8,8 @@
 #include "Camera.hpp"
 
 #include "TestObserver.hpp"
-#include "Subject.hpp"
+#include "EventQueue.hpp"
+#include "Event.hpp"
 
 bool Game::init()
 {
@@ -20,12 +21,24 @@ bool Game::init()
 
     sceneInit.Initialize(registry);
 
-    Subject subject;
+    EventQueue eventQueue;
     TestObserver testObserver1;
-    TestObserver testObserver2;
 
-    subject.RegisterObserver(&testObserver1);
-    subject.NotifyObservers(1, 2, 3);
+    eventQueue.RegisterObserver(&testObserver1);
+    eventQueue.ProcessEvent();
+
+    Event event1(1, 10, 100);
+    Event event2(2, 20, 200);
+    Event event3(3, 30, 300);
+
+    eventQueue.AddToQueue(event1);
+    eventQueue.AddToQueue(event2);
+    eventQueue.AddToQueue(event3);
+
+    eventQueue.ProcessEvent();
+    eventQueue.ProcessEvent();
+    eventQueue.ProcessEvent();
+    eventQueue.ProcessEvent();
 
     return true;
 }

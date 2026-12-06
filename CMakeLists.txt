@@ -201,7 +201,7 @@ add_executable(Module1
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Log.cpp
     Module1/TransformUtils.cpp
     Module1/SceneInit.cpp
-     "Module1/Systems.cpp" "Module1/Subject.cpp")
+     "Module1/Systems.cpp" "Module1/Subject.cpp" "Module1/EventQueue.cpp")
 
 set_target_properties(Module1 PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Module1"
