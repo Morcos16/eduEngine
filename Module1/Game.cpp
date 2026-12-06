@@ -10,6 +10,7 @@
 #include "TestObserver.hpp"
 #include "EventQueue.hpp"
 #include "Event.hpp"
+#include "GUISystem.hpp"
 
 bool Game::init()
 {
@@ -21,26 +22,22 @@ bool Game::init()
 
     sceneInit.Initialize(registry);
 
-    EventQueue eventQueue;
-    TestObserver testObserver1;
+    eventQueue.RegisterObserver(&playerControllerSystem);
+    eventQueue.RegisterObserver(&guiSystem);
 
-    eventQueue.RegisterObserver(&testObserver1);
-    eventQueue.ProcessEvent();
+    auto playerView = registry.view<PlayerControllerComponent>();
+    for (auto entity : playerView)
+    {
+        auto& playerController = playerView.get<PlayerControllerComponent>(entity);
 
-    Event event1(Event::EventType::ChangePlayerSpeed, entt::null, 5.75f);
-    Event event2(Event::EventType::ChangeNPCSpeed, entt::null, 100);
-    Event event3(Event::EventType::AnimationFInished, entt::null, true);
-    Event event4(Event::EventType::CollisionDetected, entt::null, glm::vec3(10, 0, 30));
+        float currentSpeed = playerController.moveSpeed;
 
-    eventQueue.AddToQueue(event1);
-    eventQueue.AddToQueue(event2);
-    eventQueue.AddToQueue(event3);
-    eventQueue.AddToQueue(event4);
+        Event startEvent(Event::EventType::PlayerSpeedChanged, entity, currentSpeed);
+        eventQueue.AddToQueue(startEvent);
+        eventQueue.ProcessEvent();
 
-    eventQueue.ProcessEvent();
-    eventQueue.ProcessEvent();
-    eventQueue.ProcessEvent();
-    eventQueue.ProcessEvent();
+        break;
+    }
 
     return true;
 }
@@ -50,13 +47,17 @@ void Game::update(
     float deltaTime,
     InputManagerPtr input)
 {
-    playerControllerSystem.update(registry, deltaTime, input, camera);
+
+    eventQueue.ProcessEvent();
+    playerControllerSystem.update(registry, deltaTime, input, camera, eventQueue);
     npcControllerSystem.update(registry, deltaTime);
     movementSystem.update(registry, deltaTime);
     cameraSystem.update(registry, input, camera);
 
     animationSystem.update(registry, deltaTime);
     //updateCamera(input);
+
+
 
     using Key = eeng::InputManager::Key;
 
@@ -105,6 +106,7 @@ void Game::render(
     int windowHeight)
 {
     renderUI();
+    guiSystem.renderUI(eventQueue);
 
     matrices.windowSize = glm::ivec2(windowWidth, windowHeight);
 
@@ -294,24 +296,6 @@ void Game::renderUI()
     ImGui::End(); // end info window
 
     ImGui::Begin("ECS stuff");
-    
-    ImGui::Text("Time: %.2f", time);
-
-    auto playerView = registry.view<PlayerControllerComponent>();
-
-    for (auto entity : playerView)
-    {
-        auto& playerController = playerView.get<PlayerControllerComponent>(entity);
-
-        ImGui::SliderFloat(
-            "Player move speed",
-            &playerController.moveSpeed,
-            0.01f,
-            10.0f
-        );
-
-        break;
-    }
 
     auto npcTransform = registry.view<
         NPCControllerComponent,
@@ -440,5 +424,6 @@ void Game::renderUI()
 
 void Game::destroy()
 {
-
+    eventQueue.UnregisterObserver(&playerControllerSystem);
+    eventQueue.UnregisterObserver(&guiSystem);
 }

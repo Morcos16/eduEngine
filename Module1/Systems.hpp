@@ -4,6 +4,8 @@
 #include "InputManager.hpp"
 #include "Camera.hpp"
 #include "TransformUtils.hpp"
+#include "EventQueue.hpp"
+#include "Event.hpp"
 
 namespace eeng 
 {
@@ -22,10 +24,15 @@ public:
 	void render(entt::registry& registry, eeng::ForwardRenderer* forwardrenderer, TransformUtils transformUtils);
 };
 
-class PlayerControllerSystem
+class PlayerControllerSystem : public Observer
 {
+private:
+	std::queue<Event> localEventQueue;
+
 public:
-	void update(entt::registry& registry, float dt, InputManagerPtr input, Camera& camera);
+	void update(entt::registry& registry, float dt, InputManagerPtr input, Camera& camera, EventQueue& eventQueue);
+
+	void OnNotify(const Event& event) override;
 };
 
 class NPCControllerSystem

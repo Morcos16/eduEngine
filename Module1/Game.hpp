@@ -11,6 +11,8 @@
 #include "Camera.hpp"
 #include "TransformUtils.hpp"
 #include "SceneInit.hpp"
+#include "GUISystem.hpp"
+#include "EventQueue.hpp"
 
 /// @brief A Game may hold, update and render 3D geometry and GUI elements
 class Game : public eeng::GameBase
@@ -56,6 +58,9 @@ private:
 
     TransformUtils transformUtils;
     SceneInit sceneInit;
+
+    EventQueue eventQueue;
+    GUISystem guiSystem;
     // Camera
     Camera camera;
 

@@ -10,6 +10,8 @@
 #include "Camera.hpp"
 #include "RenderableMesh.hpp"
 #include "TransformUtils.hpp"
+#include "EventQueue.hpp"
+#include "Event.hpp"
 
 void MovementSystem::update(entt::registry& registry, float dt) 
 {
@@ -39,8 +41,29 @@ void RenderSystem::render(entt::registry& registry, eeng::ForwardRenderer* forwa
     }
 }
 
-void PlayerControllerSystem::update(entt::registry& registry, float dt, InputManagerPtr input, Camera& camera)
+void PlayerControllerSystem::update(entt::registry& registry, float dt, InputManagerPtr input, Camera& camera, EventQueue& eventQueue)
 {
+    while (!localEventQueue.empty())
+    {
+        Event eventToProcess = localEventQueue.front();
+        localEventQueue.pop();
+
+        if (registry.valid(eventToProcess.id))
+        {
+            auto* playerControllerComponent = registry.try_get<PlayerControllerComponent>(eventToProcess.id);
+            if (std::holds_alternative<float>(eventToProcess.value) && playerControllerComponent != nullptr)
+            {
+                float requestedSpeed = std::get<float>(eventToProcess.value);
+                playerControllerComponent->moveSpeed = requestedSpeed;
+
+                Event sendEvent(Event::EventType::PlayerSpeedChanged, eventToProcess.id, requestedSpeed);
+                eventQueue.AddToQueue(sendEvent);
+            }
+        }
+    }
+
+
+
     using Key = eeng::InputManager::Key;
     bool W = input->IsKeyPressed(Key::W);
     bool A = input->IsKeyPressed(Key::A);
@@ -70,6 +93,14 @@ void PlayerControllerSystem::update(entt::registry& registry, float dt, InputMan
         }
 
         velocity.velocity = movementDirection * controller.moveSpeed;
+    }
+}
+
+void PlayerControllerSystem::OnNotify(const Event& event)
+{
+    if (event.eventType == Event::EventType::ChangePlayerSpeed)
+    {
+        localEventQueue.push(event);
     }
 }
 
