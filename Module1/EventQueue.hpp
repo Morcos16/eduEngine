@@ -17,6 +17,8 @@ public:
 
 	void ProcessEvent();
 
+	void ProcessEvents();
+
 	void RegisterObserver(Observer* observer);
 
 	void UnregisterObserver(Observer* observer);

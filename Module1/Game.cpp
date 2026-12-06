@@ -48,7 +48,7 @@ void Game::update(
     InputManagerPtr input)
 {
 
-    eventQueue.ProcessEvent();
+    eventQueue.ProcessEvents();
     playerControllerSystem.update(registry, deltaTime, input, camera, eventQueue);
     npcControllerSystem.update(registry, deltaTime);
     movementSystem.update(registry, deltaTime);

@@ -33,3 +33,13 @@ void EventQueue::ProcessEvent()
 		subject.NotifyObservers(event);
 	}
 }
+
+void EventQueue::ProcessEvents()
+{
+	int queSize = eventQueue.size();
+
+	for (int i = 0; i < queSize; i++)
+	{
+		ProcessEvent();
+	}
+}
