@@ -104,8 +104,28 @@ void PlayerControllerSystem::OnNotify(const Event& event)
     }
 }
 
-void NPCControllerSystem::update(entt::registry& registry, float dt)
+void NPCControllerSystem::update(entt::registry& registry, float dt, EventQueue& eventQueue)
 {
+    while (!localEventQueue.empty())
+    {
+        Event eventToProcess = localEventQueue.front();
+        localEventQueue.pop();
+
+        if (registry.valid(eventToProcess.id))
+        {
+            auto* npcControllerComponent = registry.try_get<NPCControllerComponent>(eventToProcess.id);
+            if (std::holds_alternative<float>(eventToProcess.value) && npcControllerComponent != nullptr)
+            {
+                float requestedSpeed = std::get<float>(eventToProcess.value);
+                npcControllerComponent->moveSpeed = requestedSpeed;
+
+                Event sendEvent(Event::EventType::NPCSpeedChanged, eventToProcess.id, requestedSpeed);
+                eventQueue.AddToQueue(sendEvent);
+            }
+        }
+    }
+
+
     auto view = registry.view <
         TransformComponent,
         NPCControllerComponent,
@@ -138,6 +158,14 @@ void NPCControllerSystem::update(entt::registry& registry, float dt)
         }
 
         velocity.velocity = direction * npc.moveSpeed;
+    }
+}
+
+void NPCControllerSystem::OnNotify(const Event& event)
+{
+    if (event.eventType == Event::EventType::ChangeNPCSpeed)
+    {
+        localEventQueue.push(event);
     }
 }
 

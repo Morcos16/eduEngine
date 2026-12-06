@@ -9,6 +9,9 @@ private:
 	float playerMoveSpeed = 0.0f;
 	entt::entity playerID = entt::null;
 
+	float NPCMoveSpeed = 0.0f;
+	entt::entity npcID = entt::null;
+
 public:
 	void OnNotify(const Event& event) override;
 

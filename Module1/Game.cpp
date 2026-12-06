@@ -23,6 +23,7 @@ bool Game::init()
     sceneInit.Initialize(registry);
 
     eventQueue.RegisterObserver(&playerControllerSystem);
+    eventQueue.RegisterObserver(&npcControllerSystem);
     eventQueue.RegisterObserver(&guiSystem);
 
     auto playerView = registry.view<PlayerControllerComponent>();
@@ -33,6 +34,19 @@ bool Game::init()
         float currentSpeed = playerController.moveSpeed;
 
         Event startEvent(Event::EventType::PlayerSpeedChanged, entity, currentSpeed);
+        eventQueue.AddToQueue(startEvent);
+        eventQueue.ProcessEvent();
+
+        break;
+    }
+    auto npcView = registry.view<NPCControllerComponent>();
+    for (auto entity : npcView)
+    {
+        auto& npcController = npcView.get<NPCControllerComponent>(entity);
+
+        float currentSpeed = npcController.moveSpeed;
+
+        Event startEvent(Event::EventType::NPCSpeedChanged, entity, currentSpeed);
         eventQueue.AddToQueue(startEvent);
         eventQueue.ProcessEvent();
 
@@ -50,7 +64,7 @@ void Game::update(
 
     eventQueue.ProcessEvents();
     playerControllerSystem.update(registry, deltaTime, input, camera, eventQueue);
-    npcControllerSystem.update(registry, deltaTime);
+    npcControllerSystem.update(registry, deltaTime, eventQueue);
     movementSystem.update(registry, deltaTime);
     cameraSystem.update(registry, input, camera);
 
@@ -311,22 +325,6 @@ void Game::renderUI()
             0.01f,
             0.001f,
             0.1f
-        );
-
-        break;
-    }
-
-    auto npcView = registry.view<NPCControllerComponent>();
-
-    for (auto entity : npcView)
-    {
-        auto& npc = npcView.get<NPCControllerComponent>(entity);
-
-        ImGui::SliderFloat(
-            "NPC move speed",
-            &npc.moveSpeed,
-            0.01f,
-            10.0f
         );
 
         break;

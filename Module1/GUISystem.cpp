@@ -28,7 +28,12 @@ void GUISystem::OnNotify(const Event& event)
 
 		else if (event.eventType == Event::EventType::NPCSpeedChanged)
 		{
-			return;
+			if (!std::holds_alternative<float>(event.value))
+				return;
+
+			float newSpeedValue = std::get<float>(event.value);
+			NPCMoveSpeed = newSpeedValue;
+			npcID = event.id;
 		}
 
 		else if (event.eventType == Event::EventType::ChangeNPCSpeed)
@@ -52,7 +57,7 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 {
 	ImGui::Begin("Test");
 
-	bool speedChanged = 
+	bool playerSpeedChanged = 
 		ImGui::SliderFloat(
 			"Player move speed",
 			&playerMoveSpeed,
@@ -60,9 +65,23 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 			10.0f
 		);
 
-	if (speedChanged && playerID != entt::null)
+	if (playerSpeedChanged && playerID != entt::null)
 	{
 		Event newEvent(Event::EventType::ChangePlayerSpeed, playerID, playerMoveSpeed);
+		eventQueue.AddToQueue(newEvent);
+	}
+
+	bool npcSpeedChanged =
+		ImGui::SliderFloat(
+			"Fox move speed",
+			&NPCMoveSpeed,
+			0.01f,
+			10.0f
+		);
+
+	if (npcSpeedChanged && npcID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeNPCSpeed, npcID, NPCMoveSpeed);
 		eventQueue.AddToQueue(newEvent);
 	}
 
