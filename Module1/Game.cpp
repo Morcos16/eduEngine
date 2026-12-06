@@ -7,6 +7,9 @@
 #include "Components.hpp"
 #include "Camera.hpp"
 
+#include "TestObserver.hpp"
+#include "Subject.hpp"
+
 bool Game::init()
 {
     forwardRenderer = std::make_shared<eeng::ForwardRenderer>();
@@ -17,6 +20,12 @@ bool Game::init()
 
     sceneInit.Initialize(registry);
 
+    Subject subject;
+    TestObserver testObserver1;
+    TestObserver testObserver2;
+
+    subject.RegisterObserver(&testObserver1);
+    subject.NotifyObservers(1, 2, 3);
 
     return true;
 }
