@@ -67,10 +67,16 @@ void SceneInit::Initialize(entt::registry& registry)
     horseTransform.scale = glm::vec3(0.01f, 0.01f, 0.01f);
     horseTransform.rotationY = 0.0f;
 
+    auto& horseSphereCol = registry.emplace<SphereColliderComponent>(horse);
+    horseSphereCol.radius = 3.5f;
+    horseSphereCol.centerOffset = glm::vec3(0, 2.5f, 0);
+    horseSphereCol.isTrigger = true;
+
     registry.emplace<MeshComponent>(
         horse,
         horseMesh
     );
+
         
     auto& horseTransform2 = registry.emplace<TransformComponent>(horse2);
     horseTransform2.position = glm::vec3(15, 0, 0);
@@ -99,6 +105,11 @@ void SceneInit::Initialize(entt::registry& registry)
     amy3Transform.position = glm::vec3(0.0f, 0.0f, 0.0f);
     amy3Transform.scale = glm::vec3(0.03f, 0.03f, 0.03f);
     amy3Transform.rotationY = 0.0f;
+    
+    auto& amy3SphereCol = registry.emplace<SphereColliderComponent>(moveableAmy);
+    amy3SphereCol.radius = 1.0f;
+    amy3SphereCol.centerOffset = glm::vec3(0, 2.3f, 0);
+    amy3SphereCol.isTrigger = true;
 
     registry.emplace<MeshComponent>(
         moveableAmy,

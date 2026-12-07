@@ -55,6 +55,7 @@ private:
     NPCControllerSystem npcControllerSystem;
     CameraSystem cameraSystem;
     AnimationSystem animationSystem;
+    CollisionSystem collisionSystem;
 
     TransformUtils transformUtils;
     SceneInit sceneInit;

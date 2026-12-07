@@ -73,4 +73,12 @@ struct AnimationComponent
 	float walkSpeed{ 4.0f };
 	float runSpeed{ 7.5f };
 };
+
+struct SphereColliderComponent
+{
+	float radius{ 1.0f };
+	glm::vec3 centerOffset{ 0, 2, 0 };
+	bool isTrigger{ true };
+	bool isColliding{ false };
+};
 #endif

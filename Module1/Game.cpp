@@ -115,6 +115,7 @@ void Game::update(
     playerControllerSystem.update(registry, deltaTime, input, camera, eventQueue);
     npcControllerSystem.update(registry, deltaTime, eventQueue);
     movementSystem.update(registry, deltaTime);
+    collisionSystem.update(registry);
     cameraSystem.update(registry, input, camera);
 
     animationSystem.update(registry, deltaTime, eventQueue);
@@ -232,6 +233,29 @@ void Game::render(
         shapeRenderer->pop_states<ShapeRendering::Color4u>();
     }
 
+    auto viewSphere = registry.view<
+        SphereColliderComponent,
+        TransformComponent
+        >();
+
+    for (auto entity : viewSphere)
+    {
+        auto& sphereCol = viewSphere.get<SphereColliderComponent>(entity);
+        auto& sphereTransform = viewSphere.get<TransformComponent>(entity);
+
+        glm::vec3 sphereCenter = (sphereTransform.position + sphereCol.centerOffset);
+        glm::mat4 sphereMatrix = glm_aux::T(sphereCenter);
+
+        if (sphereCol.isColliding)
+            shapeRenderer->push_states(ShapeRendering::Color4u::Red);
+        else
+            shapeRenderer->push_states(ShapeRendering::Color4u::Green);
+        shapeRenderer->push_states(sphereMatrix);
+        shapeRenderer->push_sphere_wireframe(sphereCol.centerOffset.y, sphereCol.radius);
+        shapeRenderer->pop_states<glm::mat4>();
+        shapeRenderer->pop_states<ShapeRendering::Color4u>();
+
+    }
 #if 0
     // Demo draw other shapes
     {

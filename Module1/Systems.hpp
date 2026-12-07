@@ -62,3 +62,12 @@ public:
 
 	void OnNotify(const Event& event) override;
 };
+
+class CollisionSystem
+{
+private:
+	bool SphereSphereTest(const glm::vec3& sphereCentrA, const glm::vec3& sphereCentrB, float radiusA, float radiusB);
+
+public:
+	void update(entt::registry& registry);
+};

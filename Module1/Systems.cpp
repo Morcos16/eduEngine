@@ -430,3 +430,52 @@ void AnimationSystem::OnNotify(const Event& event)
         localEventQueue.push(event);
     }
 }
+bool CollisionSystem::SphereSphereTest(const glm::vec3& sphereCentrA, const glm::vec3& sphereCentrB, float radiusA, float radiusB)
+{
+    glm::vec3 vecDiff = sphereCentrA - sphereCentrB;
+    float vecLength = glm::length(vecDiff);
+
+    if (vecLength < radiusA + radiusB)
+        return true;
+}
+
+void CollisionSystem::update(entt::registry& registry)
+{
+    auto viewSphere = registry.view<
+        SphereColliderComponent,
+        TransformComponent
+        >();
+
+    //temp search loop
+    for (auto entity : viewSphere)
+    {
+        auto& sphereCol = viewSphere.get<SphereColliderComponent>(entity);
+        sphereCol.isColliding = false;
+    }
+    
+
+    for (auto entityA : viewSphere)
+    {
+        auto& entityColA = viewSphere.get<SphereColliderComponent>(entityA);
+        auto& entityTranA = viewSphere.get<TransformComponent>(entityA);
+
+        glm::vec3 sphereCenterA = (entityTranA.position + entityColA.centerOffset);
+
+        for (auto entityB : viewSphere)
+        {
+            if (entt::to_integral(entityA) < entt::to_integral(entityB))
+            {
+                auto& entityColB = viewSphere.get<SphereColliderComponent>(entityB);
+                auto& entityTranB = viewSphere.get<TransformComponent>(entityB);
+
+                glm::vec3 sphereCenterB = (entityTranB.position + entityColB.centerOffset);
+
+                if (SphereSphereTest(sphereCenterA, sphereCenterB, entityColA.radius, entityColB.radius))
+                {
+                    entityColA.isColliding = true;
+                    entityColB.isColliding = true;
+                }
+            }
+        }
+    }
+}
