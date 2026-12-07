@@ -21,11 +21,6 @@ void GUISystem::OnNotify(const Event& event)
 			playerID = event.id;
 		}
 
-		else if (event.eventType == Event::EventType::ChangePlayerSpeed)
-		{
-			return;
-		}
-
 		else if (event.eventType == Event::EventType::NPCSpeedChanged)
 		{
 			if (!std::holds_alternative<float>(event.value))
@@ -36,9 +31,14 @@ void GUISystem::OnNotify(const Event& event)
 			npcID = event.id;
 		}
 
-		else if (event.eventType == Event::EventType::ChangeNPCSpeed)
+		else if (event.eventType == Event::EventType::NPCScaleChanged)
 		{
-			return;
+			if (!std::holds_alternative<glm::vec3>(event.value))
+				return;
+
+			glm::vec3 newScaleValue = std::get<glm::vec3>(event.value);
+			npcTransform = newScaleValue;
+			npcID = event.id;
 		}
 
 		else if (event.eventType == Event::EventType::CollisionDetected)
@@ -57,6 +57,7 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 {
 	ImGui::Begin("Test");
 
+	//player speed
 	bool playerSpeedChanged = 
 		ImGui::SliderFloat(
 			"Player move speed",
@@ -71,6 +72,7 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 		eventQueue.AddToQueue(newEvent);
 	}
 
+	//NPC speed
 	bool npcSpeedChanged =
 		ImGui::SliderFloat(
 			"Fox move speed",
@@ -82,6 +84,23 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 	if (npcSpeedChanged && npcID != entt::null)
 	{
 		Event newEvent(Event::EventType::ChangeNPCSpeed, npcID, NPCMoveSpeed);
+		eventQueue.AddToQueue(newEvent);
+	}
+
+
+	//NPC scale
+	bool scaleChanged =
+		ImGui::DragFloat3(
+			"NPC scale",
+			&npcTransform.x,
+			0.01f,
+			0.001f,
+			0.1f
+		);
+
+	if (scaleChanged && npcID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeNPCScale, npcID, npcTransform);
 		eventQueue.AddToQueue(newEvent);
 	}
 

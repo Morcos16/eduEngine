@@ -12,6 +12,8 @@ private:
 	float NPCMoveSpeed = 0.0f;
 	entt::entity npcID = entt::null;
 
+	glm::vec3 npcTransform = glm::vec3(0.0f, 0.0f, 0.0f);
+
 public:
 	void OnNotify(const Event& event) override;
 

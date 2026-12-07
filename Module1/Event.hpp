@@ -15,7 +15,9 @@ public:
 		NPCSpeedChanged,
 		ChangeNPCSpeed,
 		CollisionDetected,
-		AnimationFInished
+		AnimationFInished,
+		NPCScaleChanged,
+		ChangeNPCScale
 	};
 
 	EventType eventType;

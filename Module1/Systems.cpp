@@ -114,12 +114,26 @@ void NPCControllerSystem::update(entt::registry& registry, float dt, EventQueue&
         if (registry.valid(eventToProcess.id))
         {
             auto* npcControllerComponent = registry.try_get<NPCControllerComponent>(eventToProcess.id);
-            if (std::holds_alternative<float>(eventToProcess.value) && npcControllerComponent != nullptr)
+            if (std::holds_alternative<float>(eventToProcess.value) && 
+                npcControllerComponent != nullptr&&
+                eventToProcess.eventType == Event::EventType::ChangeNPCSpeed)
             {
                 float requestedSpeed = std::get<float>(eventToProcess.value);
                 npcControllerComponent->moveSpeed = requestedSpeed;
 
                 Event sendEvent(Event::EventType::NPCSpeedChanged, eventToProcess.id, requestedSpeed);
+                eventQueue.AddToQueue(sendEvent);
+            }
+
+            auto* npcTransform = registry.try_get<TransformComponent>(eventToProcess.id);
+            if (std::holds_alternative<glm::vec3>(eventToProcess.value) && 
+                npcTransform != nullptr &&
+                eventToProcess.eventType == Event::EventType::ChangeNPCScale)
+            {
+                glm::vec3 requestedTransform = std::get<glm::vec3>(eventToProcess.value);
+                npcTransform->scale = requestedTransform;
+
+                Event sendEvent(Event::EventType::NPCScaleChanged, eventToProcess.id, requestedTransform);
                 eventQueue.AddToQueue(sendEvent);
             }
         }
@@ -163,7 +177,7 @@ void NPCControllerSystem::update(entt::registry& registry, float dt, EventQueue&
 
 void NPCControllerSystem::OnNotify(const Event& event)
 {
-    if (event.eventType == Event::EventType::ChangeNPCSpeed)
+    if (event.eventType == Event::EventType::ChangeNPCSpeed || event.eventType == Event::EventType::ChangeNPCScale)
     {
         localEventQueue.push(event);
     }

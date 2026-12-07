@@ -53,6 +53,20 @@ bool Game::init()
         break;
     }
 
+    auto npcViewTransform = registry.view<NPCControllerComponent, TransformComponent>();
+    for (auto entity : npcViewTransform)
+    {
+        auto& npcTransform = npcViewTransform.get<TransformComponent>(entity);
+
+        glm::vec3 currentScale = npcTransform.scale;
+
+        Event startEvent(Event::EventType::NPCScaleChanged, entity, currentScale);
+        eventQueue.AddToQueue(startEvent);
+        eventQueue.ProcessEvent();
+
+        break;
+    }
+
     return true;
 }
 
@@ -309,29 +323,6 @@ void Game::renderUI()
 
     ImGui::End(); // end info window
 
-    ImGui::Begin("ECS stuff");
-
-    auto npcTransform = registry.view<
-        NPCControllerComponent,
-        TransformComponent>();
-
-    for (auto entity : npcTransform)
-    {
-        auto& transform = npcTransform.get<TransformComponent>(entity);
-
-        ImGui::DragFloat3(
-            "NPC scale",
-            &transform.scale.x,
-            0.01f,
-            0.001f,
-            0.1f
-        );
-
-        break;
-    }
-
-    ImGui::End();
-
     // In-world position label at horse position
     const auto VP_P_V = matrices.VP * matrices.P * matrices.V;
     auto world_pos = glm::vec3(0,0,0);
@@ -423,5 +414,6 @@ void Game::renderUI()
 void Game::destroy()
 {
     eventQueue.UnregisterObserver(&playerControllerSystem);
+    eventQueue.UnregisterObserver(&npcControllerSystem);
     eventQueue.UnregisterObserver(&guiSystem);
 }
