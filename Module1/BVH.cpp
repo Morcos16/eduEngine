@@ -1,6 +1,7 @@
 #include "BVH.hpp"
 #include "Components.hpp"
 #include "Systems.hpp"
+#include <algorithm>
 
 void BVH::Build(entt::registry& registry)
 {
@@ -63,6 +64,15 @@ int BVH::BuildRecursive(std::vector<int> nodeIndices)
 
 	else if (nodeIndices.size() == 1)
 		return nodeIndices[0];
+
+	std::sort(nodeIndices.begin(), nodeIndices.end(),
+		[this](int a, int b)
+		{
+			float centerA = (nodes[a].min.x + nodes[a].max.x) / 2;
+			float centerB = (nodes[b].min.x + nodes[b].max.x) / 2;
+			return centerA < centerB;
+		}
+		);
 
 	int midPoint = nodeIndices.size()/2;
 	std::vector<int> leftIndices;
