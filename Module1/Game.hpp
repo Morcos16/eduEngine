@@ -65,7 +65,7 @@ private:
     Camera camera;
 
     /// @brief For rendering of GUI elements
-    void renderUI();
+    //void renderUI();
 
     // Renderer for rendering imported animated or non-animated models
     eeng::ForwardRendererPtr forwardRenderer;
@@ -95,14 +95,14 @@ private:
     // Game entity AABBs (for collision detection or visualization)
     eeng::AABB character_aabb1, character_aabb2, character_aabb3, horse_aabb, fox_aabb, grass_aabb;
 
-    // Placeholder animation demo state
-    int middleCharacterAnimIndex = 1;
-    float characterAnimSpeed = 1.0f;
-    float leftCharacterAnimBlend = 0.5f;
-    bool rightCharacterSubtreeUsesWave = true;
+    //// Placeholder animation demo state
+    //int middleCharacterAnimIndex = 1;
+    //float characterAnimSpeed = 1.0f;
+    //float leftCharacterAnimBlend = 0.5f;
+    //bool rightCharacterSubtreeUsesWave = true;
 
-    // Stats
-    int drawcallCount = 0;
+    //// Stats
+    //int drawcallCount = 0;
 
 
     //skeleton debugging

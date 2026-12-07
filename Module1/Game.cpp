@@ -185,15 +185,17 @@ void Game::render(
 
     renderSystem.render(registry, forwardRenderer.get(), transformUtils);
 
-    // Explanation: Nodes in the "mixamorig:Spine" branch (upper body) gets the 'wave' clip, while the rest (lower body) gets the 'walk' clip.
-    eeng::AnimationBranchDesc upperBodyFilter;
-    upperBodyFilter.root_node_name = "mixamorig:Spine";
-    upperBodyFilter.mode = rightCharacterSubtreeUsesWave
-        ? eeng::AnimationBranchDesc::Mode::IncludeSubtree
-        : eeng::AnimationBranchDesc::Mode::ExcludeSubtree;
+    //// Explanation: Nodes in the "mixamorig:Spine" branch (upper body) gets the 'wave' clip, while the rest (lower body) gets the 'walk' clip.
+    //eeng::AnimationBranchDesc upperBodyFilter;
+    //upperBodyFilter.root_node_name = "mixamorig:Spine";
+    //upperBodyFilter.mode = rightCharacterSubtreeUsesWave
+    //    ? eeng::AnimationBranchDesc::Mode::IncludeSubtree
+    //    : eeng::AnimationBranchDesc::Mode::ExcludeSubtree;
 
-    // End rendering pass
-    drawcallCount = forwardRenderer->endPass();
+    //// End rendering pass
+    //drawcallCount = forwardRenderer->endPass();
+
+    forwardRenderer->endPass();
 
     // Debug draw player view ray
     // Green line if the ray hits an object, white line if it doesn't.
@@ -292,8 +294,8 @@ void Game::render(
     shapeRenderer->post_render();
 }
 
-void Game::renderUI()
-{
+//void Game::renderUI()
+//{
     //// Begin game info ImGui window
     //ImGui::Begin("Game Info");
 
@@ -386,8 +388,8 @@ void Game::renderUI()
     //    }
     //    ImGui::PopStyleColor(2);
     //}
-
-}
+//
+//}
 
 void Game::destroy()
 {
