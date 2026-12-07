@@ -73,8 +73,8 @@ void SceneInit::Initialize(entt::registry& registry)
     horseSphereCol.isTrigger = false;
 
     auto& horseAABBCol = registry.emplace<AABBColliderComponent>(horse);
-    horseAABBCol.min = glm::vec3(0.0f, 0.0f, 0.0f);
-    horseAABBCol.max = glm::vec3(4.0f, 4.0f, 4.0f);
+    horseAABBCol.min = glm::vec3(-1.0f, 0.0f, -2.5f);
+    horseAABBCol.max = glm::vec3(1.0f, 5.0f, 3.5f);
     horseAABBCol.isTrigger = false;
 
     registry.emplace<MeshComponent>(
@@ -117,8 +117,8 @@ void SceneInit::Initialize(entt::registry& registry)
     amy3SphereCol.isTrigger = false;
     
     auto& amy3AABBCol = registry.emplace<AABBColliderComponent>(moveableAmy);
-    amy3AABBCol.min = glm::vec3(0.0f, 0.0f, 0.0f);
-    amy3AABBCol.max = glm::vec3(3.0f, 3.0f, 3.0f);
+    amy3AABBCol.min = glm::vec3(-0.5f, 0.0f, -0.5f);
+    amy3AABBCol.max = glm::vec3(0.5f, 4.5f, 0.5f);
     amy3AABBCol.isTrigger = false;
 
     registry.emplace<MeshComponent>(
