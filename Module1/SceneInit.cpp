@@ -144,6 +144,16 @@ void SceneInit::Initialize(entt::registry& registry)
     npc.waypoints.push_back(glm::vec3(-30, 0, 30));
     npc.waypoints.push_back(glm::vec3(30, 0, 30));
 
+    auto& foxSphereCol = registry.emplace<SphereColliderComponent>(fox);
+    foxSphereCol.radius = 2.2f;
+    foxSphereCol.centerOffset = glm::vec3(0, 1.2f, 0);
+    foxSphereCol.isTrigger = false;
+
+    auto& foxAABBCol = registry.emplace<AABBColliderComponent>(fox);
+    foxAABBCol.min = glm::vec3(-1.0f, 0.0f, -2.5f);
+    foxAABBCol.max = glm::vec3(0.5f, 2.0f, 2.0f);
+    foxAABBCol.isTrigger = false;
+
     registry.emplace<LinearVelocityComponent>(fox);
 
     registry.emplace<MeshComponent>(

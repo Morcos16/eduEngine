@@ -22,6 +22,10 @@ private:
 	std::vector<BVHNode> nodes;
 	int rootIndex = -1;
 
+	int CreateParent(int leftIndex, int rightIndex);
+
+	int BuildRecursive(std::vector<int> nodeIndices);
+
 public:
 	void Build(entt::registry& registry);
 

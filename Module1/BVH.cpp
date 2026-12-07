@@ -7,6 +7,8 @@ void BVH::Build(entt::registry& registry)
 	nodes.clear();
 	rootIndex = -1;
 
+	std::vector<int> nodeIndices;
+
 	auto view = registry.view<
 		AABBColliderComponent,
 		TransformComponent
@@ -26,32 +28,60 @@ void BVH::Build(entt::registry& registry)
 		bvhNode.right = -1;
 
 		nodes.push_back(bvhNode);
+
+		int leafIndex = nodes.size() - 1;
+		nodeIndices.push_back(leafIndex);
 	}
 
-	if (nodes.size() == 1)
+	rootIndex = BuildRecursive(nodeIndices);
+
+}
+
+int BVH::CreateParent(int leftIndex, int rightIndex)
+{
+	BVHNode bvhParentNode;
+
+	glm::vec3 min = glm::min(nodes[leftIndex].min, nodes[rightIndex].min);
+	glm::vec3 max = glm::max(nodes[leftIndex].max, nodes[rightIndex].max);
+
+	bvhParentNode.min = min;
+	bvhParentNode.max = max;
+
+	bvhParentNode.entityID = entt::null;
+	bvhParentNode.left = leftIndex;
+	bvhParentNode.right = rightIndex;
+
+	nodes.push_back(bvhParentNode);
+
+	return nodes.size() -1;
+}
+
+int BVH::BuildRecursive(std::vector<int> nodeIndices)
+{
+	if (nodeIndices.size() <= 0)
+		return -1;
+
+	else if (nodeIndices.size() == 1)
+		return nodeIndices[0];
+
+	int midPoint = nodeIndices.size()/2;
+	std::vector<int> leftIndices;
+	std::vector<int> rightIndices;
+
+	for (int i = 0; i < nodeIndices.size(); i++)
 	{
-		rootIndex = 0;
-		return;
-	}
-	if (nodes.size() == 2)
-	{
-		BVHNode bvhParentNode;
-
-		glm::vec3 min = glm::min(nodes[0].min, nodes[1].min);
-		glm::vec3 max = glm::max(nodes[0].max, nodes[1].max);
-
-		bvhParentNode.min = min;
-		bvhParentNode.max = max;
-
-		bvhParentNode.entityID = entt::null;
-		bvhParentNode.left = 0;
-		bvhParentNode.right = 1;
-
-		nodes.push_back(bvhParentNode);
-		rootIndex = 2;
+		if (i < midPoint)
+			leftIndices.push_back(nodeIndices[i]);
+		else
+			rightIndices.push_back(nodeIndices[i]);
 	}
 
+	int leftIndex = BuildRecursive(leftIndices);
+	int rightIndex = BuildRecursive(rightIndices);
 
+	int returnVal = CreateParent(leftIndex, rightIndex);
+
+	return returnVal;
 }
 
 const std::vector<BVHNode>& BVH::GetNodes() const
