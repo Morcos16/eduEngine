@@ -52,8 +52,13 @@ public:
 	void update(entt::registry& registry, InputManagerPtr input, Camera& camera);
 };
 
-class AnimationSystem
+class AnimationSystem : public Observer
 {
+private:
+	std::queue<Event> localEventQueue;
+
 public:
-	void update(entt::registry& registry, float dt);
+	void update(entt::registry& registry, float dt, EventQueue& eventQueue);
+
+	void OnNotify(const Event& event) override;
 };

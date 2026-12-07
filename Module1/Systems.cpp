@@ -1,6 +1,7 @@
 #include "Systems.hpp"
 #include "Components.hpp"
 
+#include <cmath>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -222,8 +223,92 @@ void CameraSystem::update(entt::registry& registry, InputManagerPtr input, Camer
     }
 }
 
-void AnimationSystem::update(entt::registry& registry, float dt)
+void AnimationSystem::update(entt::registry& registry, float dt, EventQueue& eventQueue)
 {
+    while (!localEventQueue.empty())
+    {
+        Event eventToProcess = localEventQueue.front();
+        localEventQueue.pop();
+
+        if (registry.valid(eventToProcess.id))
+        {
+            auto* animationComponent = registry.try_get<AnimationComponent>(eventToProcess.id);
+
+            //layering
+            if (std::holds_alternative<bool>(eventToProcess.value) && 
+                animationComponent != nullptr &&
+                eventToProcess.eventType == Event::EventType::ChangeUseLayering)
+            {
+                bool reqValue = std::get<bool>(eventToProcess.value);
+                animationComponent->useLayering = reqValue;
+
+                Event sendEvent(Event::EventType::UseLayeringChanged, eventToProcess.id, reqValue);
+                eventQueue.AddToQueue(sendEvent);
+            }
+
+            //speed blending
+            if (std::holds_alternative<bool>(eventToProcess.value) &&
+                animationComponent != nullptr &&
+                eventToProcess.eventType == Event::EventType::ChangeSpeedBlending)
+            {
+                bool reqValue = std::get<bool>(eventToProcess.value);
+                animationComponent->useSpeedBlending = reqValue;
+
+                Event sendEvent(Event::EventType::SpeedBlendingChanged, eventToProcess.id, reqValue);
+                eventQueue.AddToQueue(sendEvent);
+            }
+
+            //blend factor
+            if (std::holds_alternative<float>(eventToProcess.value) &&
+                animationComponent != nullptr &&
+                eventToProcess.eventType == Event::EventType::ChangeBlendFactor)
+            {
+                float reqValue = std::get<float>(eventToProcess.value);
+                animationComponent->blendFactor = reqValue;
+
+                Event sendEvent(Event::EventType::BLendFactorChanged, eventToProcess.id, reqValue);
+                eventQueue.AddToQueue(sendEvent);
+            }
+
+            //walk speed
+            if (std::holds_alternative<float>(eventToProcess.value) &&
+                animationComponent != nullptr &&
+                eventToProcess.eventType == Event::EventType::ChangeWalkSpeed)
+            {
+                float reqValue = std::get<float>(eventToProcess.value);
+                animationComponent->walkSpeed = reqValue;
+
+                Event sendEvent(Event::EventType::WalkSpeedChanged, eventToProcess.id, reqValue);
+                eventQueue.AddToQueue(sendEvent);
+            }
+
+            //base anim
+            if (std::holds_alternative<int>(eventToProcess.value) &&
+                animationComponent != nullptr &&
+                eventToProcess.eventType == Event::EventType::ChangeBaseAnimation)
+            {
+                int reqValue = std::get<int>(eventToProcess.value);
+                animationComponent->baseAnimation = reqValue;
+
+                Event sendEvent(Event::EventType::BaseAnimationChanged, eventToProcess.id, reqValue);
+                eventQueue.AddToQueue(sendEvent);
+            }
+
+            //secondary anim
+            if (std::holds_alternative<int>(eventToProcess.value) &&
+                animationComponent != nullptr &&
+                eventToProcess.eventType == Event::EventType::ChangeSecondaryAnimation)
+            {
+                int reqValue = std::get<int>(eventToProcess.value);
+                animationComponent->secondaryAnimation = reqValue;
+
+                Event sendEvent(Event::EventType::SecondaryAnimationChanged, eventToProcess.id, reqValue);
+                eventQueue.AddToQueue(sendEvent);
+            }
+        }
+    }
+
+
     auto view = registry.view<MeshComponent, AnimationComponent>();
 
     for (auto entity : view)
@@ -235,15 +320,30 @@ void AnimationSystem::update(entt::registry& registry, float dt)
             continue;
 
         animation.time += dt;
+        auto* velocity = registry.try_get<LinearVelocityComponent>(entity);
+        if (velocity)
+        {
+            float tempStorage = glm::length(velocity->velocity);
+
+            float speedDifABS = std::abs(animation.speed - tempStorage);
+
+            if (speedDifABS >= 0.01f)
+            {
+                Event sendEvent(Event::EventType::CurrentSpeedChanged, entity, tempStorage);
+                eventQueue.AddToQueue(sendEvent);
+            }
+
+            animation.speed = tempStorage;
+        }
+
+        int oldBaseAnim = animation.baseAnimation;
+        int oldSecondaryAnim = animation.secondaryAnimation;
+        float oldBlendFactor = animation.blendFactor;
 
         if (animation.useSpeedBlending && !animation.useLayering)
         {
-            auto* velocity = registry.try_get<LinearVelocityComponent>(entity);
-
             if (velocity)
             {
-                animation.speed = glm::length(velocity->velocity);
-
                 if (animation.speed <= animation.walkSpeed)
                 {
                     animation.baseAnimation = animation.ideAnimInt;
@@ -261,14 +361,33 @@ void AnimationSystem::update(entt::registry& registry, float dt)
                     animation.secondaryAnimation = animation.runningAnimInt;
 
                     animation.blendFactor = glm::clamp(
-                        animation.speed - animation.walkSpeed / 
-                        animation.runSpeed - animation.walkSpeed,
+                        (animation.speed - animation.walkSpeed) /
+                        (animation.runSpeed - animation.walkSpeed),
                         0.0f,
                         1.0f
                     );
                 }
-
             }
+        }
+
+        if (oldBaseAnim != animation.baseAnimation)
+        {
+            Event sendEvent(Event::EventType::BaseAnimationChanged, entity, animation.baseAnimation);
+            eventQueue.AddToQueue(sendEvent);
+        }
+
+        if (oldSecondaryAnim != animation.secondaryAnimation)
+        {
+            Event sendEvent(Event::EventType::SecondaryAnimationChanged, entity, animation.secondaryAnimation);
+            eventQueue.AddToQueue(sendEvent);
+        }
+
+        float blendDif = std::abs(animation.blendFactor - oldBlendFactor);
+
+        if (blendDif >= 0.01f)
+        {
+            Event sendEvent(Event::EventType::BLendFactorChanged, entity, animation.blendFactor);
+            eventQueue.AddToQueue(sendEvent);
         }
 
         if (animation.useLayering)
@@ -296,5 +415,18 @@ void AnimationSystem::update(entt::registry& registry, float dt)
                 animation.blendFactor
             );
         }
+    }
+}
+
+void AnimationSystem::OnNotify(const Event& event)
+{
+    if (event.eventType == Event::EventType::ChangeUseLayering || 
+        event.eventType == Event::EventType::ChangeSpeedBlending ||
+        event.eventType == Event::EventType::ChangeBlendFactor || 
+        event.eventType == Event::EventType::ChangeWalkSpeed || 
+        event.eventType == Event::EventType::ChangeBaseAnimation || 
+        event.eventType == Event::EventType::ChangeSecondaryAnimation)
+    {
+        localEventQueue.push(event);
     }
 }

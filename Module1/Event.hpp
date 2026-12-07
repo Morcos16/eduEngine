@@ -10,14 +10,30 @@ public:
 
 	enum class EventType
 	{
-		PlayerSpeedChanged,
+		//Requests
 		ChangePlayerSpeed,
-		NPCSpeedChanged,
 		ChangeNPCSpeed,
+		ChangeNPCScale,
+		ChangeBlendFactor,
+		ChangeWalkSpeed,
+		ChangeUseLayering,
+		ChangeSpeedBlending,
+		ChangeBaseAnimation,
+		ChangeSecondaryAnimation,
+
+		//Confirmations
+		PlayerSpeedChanged,
+		NPCSpeedChanged,
 		CollisionDetected,
-		AnimationFInished,
+		AnimationFinished,
 		NPCScaleChanged,
-		ChangeNPCScale
+		BLendFactorChanged,
+		WalkSpeedChanged,
+		UseLayeringChanged,
+		SpeedBlendingChanged,
+		BaseAnimationChanged,
+		SecondaryAnimationChanged,
+		CurrentSpeedChanged
 	};
 
 	EventType eventType;

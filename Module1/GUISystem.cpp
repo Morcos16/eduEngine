@@ -41,14 +41,73 @@ void GUISystem::OnNotify(const Event& event)
 			npcID = event.id;
 		}
 
-		else if (event.eventType == Event::EventType::CollisionDetected)
+		else if (event.eventType == Event::EventType::BLendFactorChanged)
 		{
-			return;
+			if (!std::holds_alternative<float>(event.value))
+				return;
+
+			float newBlendFactor = std::get<float>(event.value);
+			blendFactor = newBlendFactor;
+			animationID = event.id;
 		}
 
-		else if (event.eventType == Event::EventType::AnimationFInished)
+		else if (event.eventType == Event::EventType::WalkSpeedChanged)
 		{
-			return;
+			if (!std::holds_alternative<float>(event.value))
+				return;
+
+			float newWalkSpeed = std::get<float>(event.value);
+			walkSpeed = newWalkSpeed;
+			animationID = event.id;
+		}
+
+		else if (event.eventType == Event::EventType::UseLayeringChanged)
+		{
+			if (!std::holds_alternative<bool>(event.value))
+				return;
+
+			bool newBool = std::get<bool>(event.value);
+			useLayering = newBool;
+			animationID = event.id;
+		}
+
+		else if (event.eventType == Event::EventType::SpeedBlendingChanged)
+		{
+			if (!std::holds_alternative<bool>(event.value))
+				return;
+
+			bool newBool = std::get<bool>(event.value);
+			useSpeedBlending = newBool;
+			animationID = event.id;
+		}
+
+		else if (event.eventType == Event::EventType::BaseAnimationChanged)
+		{
+			if (!std::holds_alternative<int>(event.value))
+				return;
+
+			int newBaseAnim = std::get<int>(event.value);
+			baseAnimation = newBaseAnim;
+			animationID = event.id;
+		}
+
+		else if (event.eventType == Event::EventType::SecondaryAnimationChanged)
+		{
+			if (!std::holds_alternative<int>(event.value))
+				return;
+
+			int newSecondaryAnim = std::get<int>(event.value);
+			secondaryAnimation = newSecondaryAnim;
+			animationID = event.id;
+		}
+
+		else if (event.eventType == Event::EventType::CurrentSpeedChanged)
+		{
+			if (!std::holds_alternative<float>(event.value))
+				return;
+
+			float newSpeed = std::get<float>(event.value);
+			currentSpeed = newSpeed;
 		}
 	}
 }
@@ -104,5 +163,97 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 		eventQueue.AddToQueue(newEvent);
 	}
 
+	ImGui::End();
+
+	ImGui::Begin("Anim Test");
+	
+	//Checkboxes
+	bool layeringChangeReq =
+		ImGui::Checkbox(
+			"Use Layering",
+			&useLayering
+		);
+
+	if (layeringChangeReq && animationID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeUseLayering, animationID, useLayering);
+		eventQueue.AddToQueue(newEvent);
+	}
+	
+	bool speedBlendReq =
+		ImGui::Checkbox(
+			"Use SpeedBlending",
+			&useSpeedBlending
+		);
+
+	if (speedBlendReq && animationID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeSpeedBlending, animationID, useSpeedBlending);
+		eventQueue.AddToQueue(newEvent);
+	}
+
+	//Sliders (float)
+	bool blendFactorChanged =
+		ImGui::SliderFloat(
+			"Blend Factor",
+			&blendFactor,
+			0.0f,
+			1.0f
+		);
+
+	if (blendFactorChanged && animationID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeBlendFactor, animationID, blendFactor);
+		eventQueue.AddToQueue(newEvent);
+	}
+
+	bool walkSpeedChanged =
+		ImGui::SliderFloat(
+			"Walk Speed",
+			&walkSpeed,
+			0.1f,
+			7.0f
+		);
+
+	if (walkSpeedChanged && animationID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeWalkSpeed, animationID, walkSpeed);
+		eventQueue.AddToQueue(newEvent);
+	}
+
+	//SLiders (int)
+	bool baseAnimChanged = 
+		ImGui::SliderInt(
+			"Base Animation",
+			&baseAnimation,
+			1,
+			4
+		);
+
+	if (baseAnimChanged && animationID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeBaseAnimation, animationID, baseAnimation);
+		eventQueue.AddToQueue(newEvent);
+	}
+
+	bool secondaryAnimChanged = 
+		ImGui::SliderInt(
+			"Secondary Animation",
+			&secondaryAnimation,
+			1,
+			4
+		);
+
+	if (secondaryAnimChanged && animationID != entt::null)
+	{
+		Event newEvent(Event::EventType::ChangeSecondaryAnimation, animationID, secondaryAnimation);
+		eventQueue.AddToQueue(newEvent);
+	}
+
+	ImGui::Text(
+		"Current speed: %.2f",
+		currentSpeed
+	);
+	
 	ImGui::End();
 }

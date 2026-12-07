@@ -25,6 +25,42 @@ bool Game::init()
     eventQueue.RegisterObserver(&playerControllerSystem);
     eventQueue.RegisterObserver(&npcControllerSystem);
     eventQueue.RegisterObserver(&guiSystem);
+    eventQueue.RegisterObserver(&animationSystem);
+
+    auto animationView = registry.view<AnimationComponent, PlayerControllerComponent>();
+    for (auto entity : animationView)
+    {
+        auto& animationComponent = animationView.get<AnimationComponent>(entity);
+
+        bool currentLayeringVal = animationComponent.useLayering;
+        bool currentSpeedBlendVal = animationComponent.useSpeedBlending;
+
+        float currentBlendFacVal = animationComponent.blendFactor;
+        float currentWalkSpeedVal = animationComponent.walkSpeed;
+
+        int currentBaseAnim = animationComponent.baseAnimation;
+        int currentSecAnim = animationComponent.secondaryAnimation;
+
+        Event layerEvent(Event::EventType::UseLayeringChanged, entity, currentLayeringVal);
+        Event speedBlendEvent(Event::EventType::SpeedBlendingChanged, entity, currentSpeedBlendVal);
+        eventQueue.AddToQueue(layerEvent);
+        eventQueue.AddToQueue(speedBlendEvent);
+
+        Event blendFacEvent(Event::EventType::BLendFactorChanged, entity, currentBlendFacVal);
+        Event walkSpeedEvent(Event::EventType::WalkSpeedChanged, entity, currentWalkSpeedVal);
+        eventQueue.AddToQueue(blendFacEvent);
+        eventQueue.AddToQueue(walkSpeedEvent);
+
+        Event baseAnimEvent(Event::EventType::BaseAnimationChanged, entity, currentBaseAnim);
+        Event secAnimEvent(Event::EventType::SecondaryAnimationChanged, entity, currentSecAnim);
+        eventQueue.AddToQueue(baseAnimEvent);
+        eventQueue.AddToQueue(secAnimEvent);
+
+        Event currentSpeedEvent(Event::EventType::CurrentSpeedChanged, entity, animationComponent.speed);
+        eventQueue.AddToQueue(currentSpeedEvent);
+
+        break;
+    }
 
     auto playerView = registry.view<PlayerControllerComponent>();
     for (auto entity : playerView)
@@ -35,7 +71,6 @@ bool Game::init()
 
         Event startEvent(Event::EventType::PlayerSpeedChanged, entity, currentSpeed);
         eventQueue.AddToQueue(startEvent);
-        eventQueue.ProcessEvent();
 
         break;
     }
@@ -48,7 +83,6 @@ bool Game::init()
 
         Event startEvent(Event::EventType::NPCSpeedChanged, entity, currentSpeed);
         eventQueue.AddToQueue(startEvent);
-        eventQueue.ProcessEvent();
 
         break;
     }
@@ -62,10 +96,11 @@ bool Game::init()
 
         Event startEvent(Event::EventType::NPCScaleChanged, entity, currentScale);
         eventQueue.AddToQueue(startEvent);
-        eventQueue.ProcessEvent();
 
         break;
     }
+
+    eventQueue.ProcessEvents();
 
     return true;
 }
@@ -82,7 +117,7 @@ void Game::update(
     movementSystem.update(registry, deltaTime);
     cameraSystem.update(registry, input, camera);
 
-    animationSystem.update(registry, deltaTime);
+    animationSystem.update(registry, deltaTime, eventQueue);
     //updateCamera(input);
 
 
@@ -133,7 +168,6 @@ void Game::render(
     int windowWidth,
     int windowHeight)
 {
-    renderUI();
     guiSystem.renderUI(eventQueue);
 
     matrices.windowSize = glm::ivec2(windowWidth, windowHeight);
@@ -260,154 +294,98 @@ void Game::render(
 
 void Game::renderUI()
 {
-    // Begin game info ImGui window
-    ImGui::Begin("Game Info");
+    //// Begin game info ImGui window
+    //ImGui::Begin("Game Info");
 
-    ImGui::Text("Drawcall count %i", drawcallCount);
+    //ImGui::Text("Drawcall count %i", drawcallCount);
 
-    // Color picker for light color
-    if (ImGui::ColorEdit3("Light color",
-        glm::value_ptr(pointlight.color),
-        ImGuiColorEditFlags_NoInputs))
-    {
-    }
+    //// Color picker for light color
+    //if (ImGui::ColorEdit3("Light color",
+    //    glm::value_ptr(pointlight.color),
+    //    ImGuiColorEditFlags_NoInputs))
+    //{
+    //}
 
-    auto view = registry.view<MeshComponent, PlayerControllerComponent>();
+    //auto view = registry.view<MeshComponent, PlayerControllerComponent>();
 
-    for (auto entity : view)
-    {
-        auto& meshComponent = registry.get<MeshComponent>(entity);
-        auto& characterMesh = meshComponent.mesh;
+    //for (auto entity : view)
+    //{
+    //    auto& meshComponent = registry.get<MeshComponent>(entity);
+    //    auto& characterMesh = meshComponent.mesh;
 
-        ImGui::Separator();
-        ImGui::Text("Middle Character (controllable): Single Clip");
+    //    ImGui::Separator();
+    //    ImGui::Text("Middle Character (controllable): Single Clip");
 
-        // Combo (drop-down) for animation clip
-        int curAnimIndex = middleCharacterAnimIndex;
-        std::string label = (curAnimIndex == -1 ? "Bind pose" : characterMesh->getAnimationName(curAnimIndex));
-        if (ImGui::BeginCombo("Clip##middle_animclip", label.c_str()))
-        {
-            // Bind pose item
-            const bool isSelected = (curAnimIndex == -1);
-            if (ImGui::Selectable("Bind pose", isSelected))
-                curAnimIndex = -1;
-            if (isSelected)
-                ImGui::SetItemDefaultFocus();
+    //    // Combo (drop-down) for animation clip
+    //    int curAnimIndex = middleCharacterAnimIndex;
+    //    std::string label = (curAnimIndex == -1 ? "Bind pose" : characterMesh->getAnimationName(curAnimIndex));
+    //    if (ImGui::BeginCombo("Clip##middle_animclip", label.c_str()))
+    //    {
+    //        // Bind pose item
+    //        const bool isSelected = (curAnimIndex == -1);
+    //        if (ImGui::Selectable("Bind pose", isSelected))
+    //            curAnimIndex = -1;
+    //        if (isSelected)
+    //            ImGui::SetItemDefaultFocus();
 
-            // Clip items
-            for (int i = 0; i < characterMesh->getNbrAnimations(); i++)
-            {
-                const bool isSelected = (curAnimIndex == i);
-                const auto label = characterMesh->getAnimationName(i) + "##" + std::to_string(i);
-                if (ImGui::Selectable(label.c_str(), isSelected))
-                    curAnimIndex = i;
-                if (isSelected)
-                    ImGui::SetItemDefaultFocus();
-            }
-            ImGui::EndCombo();
-        }
-        middleCharacterAnimIndex = curAnimIndex;
-        ImGui::SliderFloat("Animation speed##middle_speed", &characterAnimSpeed, 0.1f, 5.0f);
-    }
+    //        // Clip items
+    //        for (int i = 0; i < characterMesh->getNbrAnimations(); i++)
+    //        {
+    //            const bool isSelected = (curAnimIndex == i);
+    //            const auto label = characterMesh->getAnimationName(i) + "##" + std::to_string(i);
+    //            if (ImGui::Selectable(label.c_str(), isSelected))
+    //                curAnimIndex = i;
+    //            if (isSelected)
+    //                ImGui::SetItemDefaultFocus();
+    //        }
+    //        ImGui::EndCombo();
+    //    }
+    //    middleCharacterAnimIndex = curAnimIndex;
+    //    ImGui::SliderFloat("Animation speed##middle_speed", &characterAnimSpeed, 0.1f, 5.0f);
+    //}
 
-    ImGui::Separator();
-    ImGui::Text("Left Character: 2-Clip Blend");
-    ImGui::Text("Idle (1) + Walking (2)");
-    ImGui::SliderFloat("Blend factor##left_blend", &leftCharacterAnimBlend, 0.0f, 1.0f);
+    //ImGui::Separator();
+    //ImGui::Text("Left Character: 2-Clip Blend");
+    //ImGui::Text("Idle (1) + Walking (2)");
+    //ImGui::SliderFloat("Blend factor##left_blend", &leftCharacterAnimBlend, 0.0f, 1.0f);
 
-    ImGui::Separator();
-    ImGui::Text("Right Character: Filtered Blend");
-    ImGui::Text("Walking (2) + Waving (3)");
-    ImGui::Text("Branch root: mixamorig:Spine");
-    ImGui::Checkbox("Spine subtree uses waving", &rightCharacterSubtreeUsesWave);
+    //ImGui::Separator();
+    //ImGui::Text("Right Character: Filtered Blend");
+    //ImGui::Text("Walking (2) + Waving (3)");
+    //ImGui::Text("Branch root: mixamorig:Spine");
+    //ImGui::Checkbox("Spine subtree uses waving", &rightCharacterSubtreeUsesWave);
 
-    ImGui::End(); // end info window
+    //ImGui::End(); // end info window
 
-    // In-world position label at horse position
-    const auto VP_P_V = matrices.VP * matrices.P * matrices.V;
-    auto world_pos = glm::vec3(0,0,0);
-    glm::ivec2 window_coords;
-    if (glm_aux::window_coords_from_world_pos(world_pos, VP_P_V, window_coords))
-    {
-        // Draw an ImGui label at the projected window coordinates of the horse
-        ImGui::SetNextWindowPos(
-            ImVec2{ float(window_coords.x), float(matrices.windowSize.y - window_coords.y) },
-            ImGuiCond_Always,
-            ImVec2{ 0.0f, 0.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg, 0x80000000);
-        ImGui::PushStyleColor(ImGuiCol_Text, 0xffffffff);
+    //// In-world position label at horse position
+    //const auto VP_P_V = matrices.VP * matrices.P * matrices.V;
+    //auto world_pos = glm::vec3(0,0,0);
+    //glm::ivec2 window_coords;
+    //if (glm_aux::window_coords_from_world_pos(world_pos, VP_P_V, window_coords))
+    //{
+    //    // Draw an ImGui label at the projected window coordinates of the horse
+    //    ImGui::SetNextWindowPos(
+    //        ImVec2{ float(window_coords.x), float(matrices.windowSize.y - window_coords.y) },
+    //        ImGuiCond_Always,
+    //        ImVec2{ 0.0f, 0.0f });
+    //    ImGui::PushStyleColor(ImGuiCol_WindowBg, 0x80000000);
+    //    ImGui::PushStyleColor(ImGuiCol_Text, 0xffffffff);
 
-        ImGuiWindowFlags flags =
-            ImGuiWindowFlags_NoDecoration |
-            ImGuiWindowFlags_NoInputs |
-            // ImGuiWindowFlags_NoBackground |
-            ImGuiWindowFlags_AlwaysAutoResize;
+    //    ImGuiWindowFlags flags =
+    //        ImGuiWindowFlags_NoDecoration |
+    //        ImGuiWindowFlags_NoInputs |
+    //        // ImGuiWindowFlags_NoBackground |
+    //        ImGuiWindowFlags_AlwaysAutoResize;
 
-        if (ImGui::Begin("window_name", nullptr, flags))
-        {
-            ImGui::Text("In-world GUI element");
-            ImGui::Text("Window pos (%i, %i)", window_coords.x, window_coords.y);
-            ImGui::Text("World pos (%1.1f, %1.1f, %1.1f)", world_pos.x, world_pos.y, world_pos.z);
-            ImGui::End();
-        }
-        ImGui::PopStyleColor(2);
-    }
-
-    ImGui::Begin("Animation ECS");
-
-    auto animationView = registry.view<AnimationComponent>();
-
-    for (auto& entity : animationView)
-    {
-        auto& animation = animationView.get<AnimationComponent>(entity);
-
-        ImGui::SliderFloat(
-            "Blend factor",
-            &animation.blendFactor,
-            0.0f,
-            1.0f
-        );
-
-        ImGui::SliderFloat(
-            "Reference walk speed",
-            &animation.walkSpeed,
-            0.1f,
-            10.0f
-        );
-
-        ImGui::Checkbox(
-            "Use Layering",
-            &animation.useLayering
-        );
-
-        ImGui::Checkbox(
-            "Speed-based blending",
-            &animation.useSpeedBlending
-        );
-
-        ImGui::SliderInt(
-            "Base Animation",
-            &animation.baseAnimation,
-            1,
-            4
-        );
-
-        ImGui::SliderInt(
-            "Secondary Animation",
-            &animation.secondaryAnimation,
-            1,
-            4
-        );
-
-        ImGui::Text(
-            "Current speed: %.2f",
-            animation.speed
-        );
-
-        break;
-    }
-
-    ImGui::End();
+    //    if (ImGui::Begin("window_name", nullptr, flags))
+    //    {
+    //        ImGui::Text("In-world GUI element");
+    //        ImGui::Text("Window pos (%i, %i)", window_coords.x, window_coords.y);
+    //        ImGui::Text("World pos (%1.1f, %1.1f, %1.1f)", world_pos.x, world_pos.y, world_pos.z);
+    //        ImGui::End();
+    //    }
+    //    ImGui::PopStyleColor(2);
+    //}
 
 }
 
@@ -416,4 +394,5 @@ void Game::destroy()
     eventQueue.UnregisterObserver(&playerControllerSystem);
     eventQueue.UnregisterObserver(&npcControllerSystem);
     eventQueue.UnregisterObserver(&guiSystem);
+    eventQueue.UnregisterObserver(&animationSystem);
 }
