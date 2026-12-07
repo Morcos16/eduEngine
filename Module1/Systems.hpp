@@ -68,6 +68,8 @@ class CollisionSystem
 private:
 	bool SphereSphereTest(const glm::vec3& sphereCentrA, const glm::vec3& sphereCentrB, float radiusA, float radiusB);
 
+	bool AABBtoAABBTest(const glm::vec3& AABBminA, const glm::vec3& AABBminB, const glm::vec3& AABBmaxA, const glm::vec3& AABBmaxB);
+
 public:
 	void update(entt::registry& registry);
 };

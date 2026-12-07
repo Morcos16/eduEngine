@@ -439,6 +439,27 @@ bool CollisionSystem::SphereSphereTest(const glm::vec3& sphereCentrA, const glm:
         return true;
 }
 
+bool CollisionSystem::AABBtoAABBTest(const glm::vec3& AABBminA, const glm::vec3& AABBminB, const glm::vec3& AABBmaxA, const glm::vec3& AABBmaxB)
+{
+    bool xCol = false;
+    bool yCol = false;
+    bool zCol = false;
+
+    if (AABBminA.x < AABBmaxB.x && AABBmaxA.x > AABBminB.x)
+        xCol = true;
+
+    if (AABBminA.y < AABBmaxB.y && AABBmaxA.y > AABBminB.y)
+        yCol = true;
+
+    if (AABBminA.z < AABBmaxB.z && AABBmaxA.z > AABBminB.z)
+        zCol = true;
+
+    if (xCol && yCol && zCol)
+        return true;
+    else
+        return false;
+}
+
 void CollisionSystem::update(entt::registry& registry)
 {
     auto viewSphere = registry.view<
@@ -471,6 +492,44 @@ void CollisionSystem::update(entt::registry& registry)
                 glm::vec3 sphereCenterB = (entityTranB.position + entityColB.centerOffset);
 
                 if (SphereSphereTest(sphereCenterA, sphereCenterB, entityColA.radius, entityColB.radius))
+                {
+                    entityColA.isColliding = true;
+                    entityColB.isColliding = true;
+                }
+            }
+        }
+    }
+    auto viewAABB = registry.view<
+        AABBColliderComponent,
+        TransformComponent
+    >();
+
+    for (auto entity : viewAABB)
+    {
+        auto& aabbCol = viewAABB.get<AABBColliderComponent>(entity);
+        aabbCol.isColliding = false;
+    }
+    
+
+    for (auto entityA : viewAABB)
+    {
+        auto& entityColA = viewAABB.get<AABBColliderComponent>(entityA);
+        auto& entityTranA = viewAABB.get<TransformComponent>(entityA);
+
+        glm::vec3 wordlMinA = entityTranA.position + entityColA.min;
+        glm::vec3 wordlMaxA = entityTranA.position + entityColA.max;
+
+        for (auto entityB : viewAABB)
+        {
+            if (entt::to_integral(entityA) < entt::to_integral(entityB))
+            {
+                auto& entityColB = viewAABB.get<AABBColliderComponent>(entityB);
+                auto& entityTranB = viewAABB.get<TransformComponent>(entityB);
+
+                glm::vec3 wordlMinB = entityTranB.position + entityColB.min;
+                glm::vec3 wordlMaxB = entityTranB.position + entityColB.max;
+
+                if (AABBtoAABBTest(wordlMinA, wordlMinB, wordlMaxA, wordlMaxB))
                 {
                     entityColA.isColliding = true;
                     entityColB.isColliding = true;
