@@ -78,7 +78,15 @@ struct SphereColliderComponent
 {
 	float radius{ 1.0f };
 	glm::vec3 centerOffset{ 0, 2, 0 };
-	bool isTrigger{ true };
 	bool isColliding{ false };
+	bool isTrigger{ false };
+};
+
+struct AABBColliderComponent
+{
+	glm::vec3 min{ 0, 0, 0 };
+	glm::vec3 max{ 3, 3, 3 };
+	bool isColliding{ false };
+	bool isTrigger{ false };
 };
 #endif

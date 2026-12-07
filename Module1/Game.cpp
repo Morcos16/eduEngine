@@ -233,6 +233,7 @@ void Game::render(
         shapeRenderer->pop_states<ShapeRendering::Color4u>();
     }
 
+    //sphere collider visual
     auto viewSphere = registry.view<
         SphereColliderComponent,
         TransformComponent
@@ -254,7 +255,28 @@ void Game::render(
         shapeRenderer->push_sphere_wireframe(sphereCol.centerOffset.y, sphereCol.radius);
         shapeRenderer->pop_states<glm::mat4>();
         shapeRenderer->pop_states<ShapeRendering::Color4u>();
+    }
 
+    //AABB collider visual
+    auto viewAABB = registry.view<
+        AABBColliderComponent,
+        TransformComponent
+        >();
+
+    for (auto entity : viewAABB)
+    {
+        auto& aabbCol = viewAABB.get<AABBColliderComponent>(entity);
+        auto& aabbTransform = viewAABB.get<TransformComponent>(entity);
+
+        glm::vec3 wordlMin = aabbTransform.position + aabbCol.min;
+        glm::vec3 wordlMax = aabbTransform.position + aabbCol.max;
+
+        if (aabbCol.isColliding)
+            shapeRenderer->push_states(ShapeRendering::Color4u::Red);
+        else
+            shapeRenderer->push_states(ShapeRendering::Color4u::Green);
+        shapeRenderer->push_AABB(wordlMin, wordlMax);
+        shapeRenderer->pop_states<ShapeRendering::Color4u>();
     }
 #if 0
     // Demo draw other shapes
