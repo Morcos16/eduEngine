@@ -477,32 +477,7 @@ void CollisionSystem::update(entt::registry& registry)
         auto& sphereCol = viewSphere.get<SphereColliderComponent>(entity);
         sphereCol.isColliding = false;
     }
-    
 
-    for (auto entityA : viewSphere)
-    {
-        auto& entityColA = viewSphere.get<SphereColliderComponent>(entityA);
-        auto& entityTranA = viewSphere.get<TransformComponent>(entityA);
-
-        glm::vec3 sphereCenterA = (entityTranA.position + entityColA.centerOffset);
-
-        for (auto entityB : viewSphere)
-        {
-            if (entt::to_integral(entityA) < entt::to_integral(entityB))
-            {
-                auto& entityColB = viewSphere.get<SphereColliderComponent>(entityB);
-                auto& entityTranB = viewSphere.get<TransformComponent>(entityB);
-
-                glm::vec3 sphereCenterB = (entityTranB.position + entityColB.centerOffset);
-
-                if (SphereSphereTest(sphereCenterA, sphereCenterB, entityColA.radius, entityColB.radius))
-                {
-                    entityColA.isColliding = true;
-                    entityColB.isColliding = true;
-                }
-            }
-        }
-    }
     auto viewAABB = registry.view<
         AABBColliderComponent,
         TransformComponent
@@ -514,32 +489,47 @@ void CollisionSystem::update(entt::registry& registry)
         aabbCol.isColliding = false;
     }
     
-
-    for (auto entityA : viewAABB)
+    for (const auto& pair : potentialPairs)
     {
-        auto& entityColA = viewAABB.get<AABBColliderComponent>(entityA);
-        auto& entityTranA = viewAABB.get<TransformComponent>(entityA);
+        entt::entity entityA = pair.first;
+        entt::entity entityB = pair.second;
 
-        glm::vec3 wordlMinA = entityTranA.position + entityColA.min;
-        glm::vec3 wordlMaxA = entityTranA.position + entityColA.max;
+        auto* entityASphere = registry.try_get<SphereColliderComponent>(entityA);
+        auto* entityBSphere = registry.try_get<SphereColliderComponent>(entityB);
 
-        for (auto entityB : viewAABB)
+        auto& entityAAABB = registry.get<AABBColliderComponent>(entityA);
+        auto& entityBAABB = registry.get<AABBColliderComponent>(entityB);
+
+        auto& entityATransform = registry.get<TransformComponent>(entityA);
+        auto& entityBTransform = registry.get<TransformComponent>(entityB);
+
+        if (entityASphere == nullptr || entityBSphere == nullptr)
+            continue;
+
+        glm::vec3 sphereCenterA = (entityATransform.position + entityASphere->centerOffset);
+        glm::vec3 sphereCenterB = (entityBTransform.position + entityBSphere->centerOffset);
+
+        if (SphereSphereTest(sphereCenterA, sphereCenterB, entityASphere->radius, entityBSphere->radius))
         {
-            if (entt::to_integral(entityA) < entt::to_integral(entityB))
+
+            
+            glm::vec3 wordlMinA = entityATransform.position + entityAAABB.min;
+            glm::vec3 wordlMaxA = entityATransform.position + entityAAABB.max;
+
+            glm::vec3 wordlMinB = entityBTransform.position + entityBAABB.min;
+            glm::vec3 wordlMaxB = entityBTransform.position + entityBAABB.max;
+
+            if (AABBtoAABBTest(wordlMinA, wordlMinB, wordlMaxA, wordlMaxB))
             {
-                auto& entityColB = viewAABB.get<AABBColliderComponent>(entityB);
-                auto& entityTranB = viewAABB.get<TransformComponent>(entityB);
+                entityASphere->isColliding = true;
+                entityBSphere->isColliding = true;
 
-                glm::vec3 wordlMinB = entityTranB.position + entityColB.min;
-                glm::vec3 wordlMaxB = entityTranB.position + entityColB.max;
-
-                if (AABBtoAABBTest(wordlMinA, wordlMinB, wordlMaxA, wordlMaxB))
-                {
-                    entityColA.isColliding = true;
-                    entityColB.isColliding = true;
-                }
+                entityAAABB.isColliding = true;
+                entityBAABB.isColliding = true;
             }
         }
+        else
+            continue;
     }
 }
 
