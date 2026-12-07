@@ -223,15 +223,15 @@ void Game::render(
     //}
 
     // Debug draw AABBs
-    {
-        shapeRenderer->push_states(ShapeRendering::Color4u{ 0xFFE61A80 });
-        shapeRenderer->push_AABB(character_aabb1.min, character_aabb1.max);
-        shapeRenderer->push_AABB(character_aabb2.min, character_aabb2.max);
-        shapeRenderer->push_AABB(character_aabb3.min, character_aabb3.max);
-        shapeRenderer->push_AABB(horse_aabb.min, horse_aabb.max);
-        shapeRenderer->push_AABB(grass_aabb.min, grass_aabb.max);
-        shapeRenderer->pop_states<ShapeRendering::Color4u>();
-    }
+    //{
+    //    shapeRenderer->push_states(ShapeRendering::Color4u{ 0xFFE61A80 });
+    //    shapeRenderer->push_AABB(character_aabb1.min, character_aabb1.max);
+    //    shapeRenderer->push_AABB(character_aabb2.min, character_aabb2.max);
+    //    shapeRenderer->push_AABB(character_aabb3.min, character_aabb3.max);
+    //    shapeRenderer->push_AABB(horse_aabb.min, horse_aabb.max);
+    //    shapeRenderer->push_AABB(grass_aabb.min, grass_aabb.max);
+    //    shapeRenderer->pop_states<ShapeRendering::Color4u>();
+    //}
 
     //sphere collider visual
     auto viewSphere = registry.view<
