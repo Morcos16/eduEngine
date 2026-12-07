@@ -464,6 +464,8 @@ void CollisionSystem::update(entt::registry& registry)
 {
     bvh.Build(registry);
 
+    auto potentialPairs = bvh.FindCollisionPair();
+
     auto viewSphere = registry.view<
         SphereColliderComponent,
         TransformComponent

@@ -4,6 +4,7 @@
 #include <entt/entt.hpp>
 
 #include <vector>
+#include <utility>
 
 struct BVHNode
 {
@@ -26,8 +27,14 @@ private:
 
 	int BuildRecursive(std::vector<int> nodeIndices);
 
+	void QueryRecursive(int queryIndex, int currentIndex, std::vector<int>& results);
+
+	bool OverlapTest(const BVHNode& nodeA, const BVHNode& nodeB);
+
 public:
 	void Build(entt::registry& registry);
+
+	std::vector<std::pair<entt::entity, entt::entity>> FindCollisionPair();
 
 	const std::vector<BVHNode>& GetNodes() const;
 };

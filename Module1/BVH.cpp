@@ -94,6 +94,78 @@ int BVH::BuildRecursive(std::vector<int> nodeIndices)
 	return returnVal;
 }
 
+bool BVH::OverlapTest(const BVHNode& nodeA, const BVHNode& nodeB)
+{
+	bool xCol = false;
+	bool yCol = false;
+	bool zCol = false;
+
+	if (nodeA.min.x < nodeB.max.x && nodeA.max.x > nodeB.min.x)
+		xCol = true;
+
+	if (nodeA.min.y < nodeB.max.y && nodeA.max.y > nodeB.min.y)
+		yCol = true;
+
+	if (nodeA.min.z < nodeB.max.z && nodeA.max.z > nodeB.min.z)
+		zCol = true;
+
+	if (xCol && yCol && zCol)
+		return true;
+	else
+		return false;
+}
+
+void BVH::QueryRecursive(int queryIndex, int currentIndex, std::vector<int>& results)
+{
+	if (currentIndex == -1)
+		return;
+
+	else if (currentIndex == queryIndex)
+		return;
+
+	else if (!OverlapTest(nodes[queryIndex], nodes[currentIndex]))
+		return;
+
+	else if (nodes[currentIndex].left == -1 && nodes[currentIndex].right == -1)
+	{
+		results.push_back(currentIndex);
+		return;
+	}
+
+	QueryRecursive(queryIndex, nodes[currentIndex].left, results);
+	QueryRecursive(queryIndex, nodes[currentIndex].right, results);
+}
+
+std::vector<std::pair<entt::entity, entt::entity>> BVH::FindCollisionPair()
+{
+	std::vector<std::pair<entt::entity, entt::entity>> collisionPairs;
+
+	if (rootIndex == -1)
+		return collisionPairs;
+
+	for (int i = 0; i < nodes.size(); i++)
+	{
+		if (nodes[i].left == -1 && nodes[i].right == -1)
+		{
+			std::vector<int> results;
+			QueryRecursive(i, rootIndex, results);
+
+			for (int resultIndex = 0; resultIndex < results.size(); resultIndex++)
+			{
+				auto first = nodes[i].entityID;
+				auto second = nodes[results[resultIndex]].entityID;
+
+				if (i < results[resultIndex])
+					collisionPairs.emplace_back(first, second);
+			}
+		}
+		else 
+			continue;
+	}
+
+	return collisionPairs;
+}
+
 const std::vector<BVHNode>& BVH::GetNodes() const
 {
 	return nodes;
