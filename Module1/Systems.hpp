@@ -6,6 +6,7 @@
 #include "TransformUtils.hpp"
 #include "EventQueue.hpp"
 #include "Event.hpp"
+#include "BVH.hpp"
 
 namespace eeng 
 {
@@ -70,6 +71,10 @@ private:
 
 	bool AABBtoAABBTest(const glm::vec3& AABBminA, const glm::vec3& AABBminB, const glm::vec3& AABBmaxA, const glm::vec3& AABBmaxB);
 
+	BVH bvh;
+
 public:
 	void update(entt::registry& registry);
+
+	const BVH& GetBVH() const;
 };

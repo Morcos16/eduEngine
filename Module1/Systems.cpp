@@ -462,6 +462,8 @@ bool CollisionSystem::AABBtoAABBTest(const glm::vec3& AABBminA, const glm::vec3&
 
 void CollisionSystem::update(entt::registry& registry)
 {
+    bvh.Build(registry);
+
     auto viewSphere = registry.view<
         SphereColliderComponent,
         TransformComponent
@@ -537,4 +539,9 @@ void CollisionSystem::update(entt::registry& registry)
             }
         }
     }
+}
+
+const BVH& CollisionSystem::GetBVH() const
+{
+    return bvh;
 }

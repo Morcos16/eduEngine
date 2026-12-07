@@ -230,7 +230,7 @@ void Game::render(
     //    shapeRenderer->push_AABB(character_aabb3.min, character_aabb3.max);
     //    shapeRenderer->push_AABB(horse_aabb.min, horse_aabb.max);
     //    shapeRenderer->push_AABB(grass_aabb.min, grass_aabb.max);
-    //    shapeRenderer->pop_states<ShapeRendering::Color4u>();
+    //    shapeRenderer->pop_states<ShapeRendering::Color4u>();inget.taskigt!
     //}
 
     //sphere collider visual
@@ -277,6 +277,21 @@ void Game::render(
             shapeRenderer->push_states(ShapeRendering::Color4u::Green);
         shapeRenderer->push_AABB(wordlMin, wordlMax);
         shapeRenderer->pop_states<ShapeRendering::Color4u>();
+    }
+
+    //BVH visualization
+    const auto& currentBVH = collisionSystem.GetBVH();
+    const auto& bvhNodes = currentBVH.GetNodes();
+
+    for (const auto& node : bvhNodes)
+    {
+        if (node.left >= 0 && node.right >= 0)
+        {
+            shapeRenderer->push_states(ShapeRendering::Color4u::Yellow);
+            shapeRenderer->push_AABB(node.min, node.max);
+            shapeRenderer->pop_states<ShapeRendering::Color4u>();
+        }
+
     }
 #if 0
     // Demo draw other shapes
