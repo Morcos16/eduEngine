@@ -120,7 +120,7 @@ void Game::update(
     cameraSystem.update(registry, input, camera);
 
     animationSystem.update(registry, deltaTime, eventQueue);
-    questSystem.update(registry);
+    questSystem.update(registry, input);
     //updateCamera(input);
 
 

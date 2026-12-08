@@ -2,6 +2,7 @@
 
 #include "Observer.hpp"
 #include "EventQueue.hpp"
+#include "InputManager.hpp"
 
 class QuestSystem : public Observer
 {
@@ -19,9 +20,13 @@ private:
 
 	std::queue<Event> localEventQueue;
 
+	bool playerNearHorse = false;
+
+	bool interactionKeyPreviouslyPressed = false;
+
 public:
 	void OnNotify(const Event& event);
 
-	void update(entt::registry& registry);
+	void update(entt::registry& registry, InputManagerPtr input);
 };
 

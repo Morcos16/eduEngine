@@ -1,5 +1,6 @@
 #include "QuestSystem.hpp"
 #include "Components.hpp"
+#include "InputManager.hpp"
 
 void QuestSystem::OnNotify(const Event& event)
 {
@@ -9,8 +10,10 @@ void QuestSystem::OnNotify(const Event& event)
 	}
 }
 
-void QuestSystem::update(entt::registry& registry)
+void QuestSystem::update(entt::registry& registry, InputManagerPtr input)
 {
+    playerNearHorse = false;
+
     while (!localEventQueue.empty())
     {
         Event eventToProcess = localEventQueue.front();
@@ -22,13 +25,35 @@ void QuestSystem::update(entt::registry& registry)
             {
                 auto* questTrigger = registry.try_get<QuestTriggerComponent>(eventToProcess.id);
 
-                if (questTrigger->type == QuestTriggerComponent::TriggerType::Food && currentState == QuestState::FindFood)
+                if (questTrigger != nullptr)
                 {
-                    currentState = QuestState::BringFood;
+                    if (questTrigger->type == QuestTriggerComponent::TriggerType::Food && currentState == QuestState::FindFood)
+                    {
+                        currentState = QuestState::BringFood;
+                    }
+
+                    if (currentState == QuestState::BringFood && questTrigger->type == QuestTriggerComponent::TriggerType::HorseInteraction)
+                    {
+                        playerNearHorse = true;
+                    }
                 }
             }
             continue;
         }
         continue;
     }
+
+    using Key = eeng::InputManager::Key;
+
+    bool interactionKeyPressed = input->IsKeyPressed(Key::E);
+    if (interactionKeyPressed &&
+        interactionKeyPreviouslyPressed &&
+        playerNearHorse &&
+        currentState == QuestState::BringFood
+        )
+    {
+        currentState = QuestState::Feeding;
+    }
+    interactionKeyPreviouslyPressed = interactionKeyPressed;
+
 }

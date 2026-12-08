@@ -23,6 +23,7 @@ void SceneInit::Initialize(entt::registry& registry)
     auto horse = registry.create();
     auto horse2 = registry.create();
     auto foodTrigger = registry.create();
+    auto horseTrigger = registry.create();
 
        
     // Horse
@@ -40,7 +41,7 @@ void SceneInit::Initialize(entt::registry& registry)
     //food trigger
     auto foodTriggerMesh = std::make_shared<eeng::RenderableMesh>();
     foodTriggerMesh->load("assets/Animals/Fox.fbx", false);
-
+    
     // Character
     std::shared_ptr<eeng::RenderableMesh> characterMesh;
     characterMesh = std::make_shared<eeng::RenderableMesh>();
@@ -97,6 +98,25 @@ void SceneInit::Initialize(entt::registry& registry)
         horse2,
         horseMesh
     );
+
+    //horse trigger
+    auto& horseTriggerSphereCol = registry.emplace<SphereColliderComponent>(horseTrigger);
+    horseTriggerSphereCol.radius = 5.0;
+    horseTriggerSphereCol.centerOffset = glm::vec3(0, 1.0f, 0);
+    horseTriggerSphereCol.isTrigger = true;
+
+    auto& horseTriggerAABBCol = registry.emplace<AABBColliderComponent>(horseTrigger);
+    horseTriggerAABBCol.min = glm::vec3(-4.0f, 0.0f, -4.0f);
+    horseTriggerAABBCol.max = glm::vec3(4.0f, 4.0f, 4.0f);
+    horseTriggerAABBCol.isTrigger = true;
+
+    auto& horseTriggerTransform = registry.emplace<TransformComponent>(horseTrigger);
+    horseTriggerTransform.position = glm::vec3(10.0f, 0.0f, 0.0f);
+    horseTriggerTransform.scale = glm::vec3(0.01f, 0.01f, 0.01f);
+    horseTriggerTransform.rotationY = 0.0f;
+
+    auto& horseTriggerType = registry.emplace<QuestTriggerComponent>(horseTrigger);
+    horseTriggerType.type = QuestTriggerComponent::TriggerType::HorseInteraction;
 
 
     // Playable Amy
@@ -179,12 +199,16 @@ void SceneInit::Initialize(entt::registry& registry)
 
     auto& foodTriggerTransform = registry.emplace<TransformComponent>(foodTrigger);
     foodTriggerTransform.position = glm::vec3(30, 0, 30);
-    foodTriggerTransform.scale = glm::vec3(0.1f, 0.1f, 0.1f);
+    foodTriggerTransform.scale = glm::vec3(0.01f, 0.01f, 0.01f);
     foodTriggerTransform.rotationY = 0.0f;
 
     auto& foodTriggerType = registry.emplace<QuestTriggerComponent>(foodTrigger);
     foodTriggerType.type = QuestTriggerComponent::TriggerType::Food;
 
+    registry.emplace<MeshComponent>(
+            foodTrigger,
+            foodTriggerMesh
+        );
 
     // Grass
     auto& grassTransform = registry.emplace<TransformComponent>(grass);
