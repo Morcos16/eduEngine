@@ -25,6 +25,7 @@ public:
 		PlayerSpeedChanged,
 		NPCSpeedChanged,
 		CollisionDetected,
+		TriggerOverlap,
 		AnimationFinished,
 		NPCScaleChanged,
 		BLendFactorChanged,
@@ -41,4 +42,6 @@ public:
 	entt::entity id;
 
 	std::variant<int, float, bool, glm::vec3> value;
+
+	entt::entity otherEntity = entt::null;
 };

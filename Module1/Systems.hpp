@@ -74,7 +74,7 @@ private:
 	BVH bvh;
 
 public:
-	void update(entt::registry& registry);
+	void update(entt::registry& registry, EventQueue& eventQueue);
 
 	const BVH& GetBVH() const;
 };

@@ -115,7 +115,7 @@ void Game::update(
     playerControllerSystem.update(registry, deltaTime, input, camera, eventQueue);
     npcControllerSystem.update(registry, deltaTime, eventQueue);
     movementSystem.update(registry, deltaTime);
-    collisionSystem.update(registry);
+    collisionSystem.update(registry, eventQueue);
     cameraSystem.update(registry, input, camera);
 
     animationSystem.update(registry, deltaTime, eventQueue);

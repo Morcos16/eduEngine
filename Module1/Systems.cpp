@@ -2,6 +2,7 @@
 #include "Components.hpp"
 
 #include <cmath>
+#include <algorithm>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -462,10 +463,11 @@ bool CollisionSystem::AABBtoAABBTest(const glm::vec3& AABBminA, const glm::vec3&
         return false;
 }
 
-void CollisionSystem::update(entt::registry& registry)
+void CollisionSystem::update(entt::registry& registry, EventQueue& eventQueue)
 {
     const int maxIterations = 5;
     
+    std::vector<std::pair<entt::entity, entt::entity>> emittedPairs;
 
     auto viewSphere = registry.view<
         SphereColliderComponent,
@@ -514,13 +516,15 @@ void CollisionSystem::update(entt::registry& registry)
             if (entityASphere == nullptr || entityBSphere == nullptr)
                 continue;
 
+            
+            auto pairLocation = std::find(emittedPairs.begin(), emittedPairs.end(), pair);
+            bool alreadyEmitted = pairLocation != emittedPairs.end();
+                
             glm::vec3 sphereCenterA = (entityATransform.position + entityASphere->centerOffset);
             glm::vec3 sphereCenterB = (entityBTransform.position + entityBSphere->centerOffset);
 
             if (SphereSphereTest(sphereCenterA, sphereCenterB, entityASphere->radius, entityBSphere->radius))
             {
-
-            
                 glm::vec3 worldMinA = entityATransform.position + entityAAABB.min;
                 glm::vec3 worldMaxA = entityATransform.position + entityAAABB.max;
 
@@ -529,11 +533,49 @@ void CollisionSystem::update(entt::registry& registry)
 
                 if (AABBtoAABBTest(worldMinA, worldMinB, worldMaxA, worldMaxB))
                 {
+                    bool isTriggerA = entityAAABB.isTrigger;
+                    bool isTriggerB = entityBAABB.isTrigger;
+
                     entityASphere->isColliding = true;
                     entityBSphere->isColliding = true;
 
                     entityAAABB.isColliding = true;
                     entityBAABB.isColliding = true;
+
+                    if (!alreadyEmitted)
+                    {
+                    }
+
+                    if (isTriggerA && isTriggerB)
+                        continue;
+
+                    if (isTriggerA || isTriggerB)
+                    {
+                        if (!alreadyEmitted)
+                        {
+                            if (isTriggerA)
+                            {
+                                Event colTrigEvent(Event::EventType::TriggerOverlap, entityA, true, entityB);
+                                eventQueue.AddToQueue(colTrigEvent);
+                            }
+                            else
+                            {
+                                Event colTrigEvent(Event::EventType::TriggerOverlap, entityB, true, entityA);
+                                eventQueue.AddToQueue(colTrigEvent);
+                            }
+                            emittedPairs.emplace_back(entityA, entityB);
+                        }
+                        continue;
+                    }
+
+                    if(!alreadyEmitted)
+                    { 
+                        Event colEventA(Event::EventType::CollisionDetected, entityA, true, entityB);
+                        Event colEventB(Event::EventType::CollisionDetected, entityB, true, entityA);
+                        eventQueue.AddToQueue(colEventA);
+                        eventQueue.AddToQueue(colEventB);
+                        emittedPairs.emplace_back(entityA, entityB);
+                    }
 
                     bool isMovableA = registry.all_of<LinearVelocityComponent>(pair.first);
                     bool isMovableB = registry.all_of<LinearVelocityComponent>(pair.second);
