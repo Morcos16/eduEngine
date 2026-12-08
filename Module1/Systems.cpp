@@ -527,8 +527,8 @@ void CollisionSystem::update(entt::registry& registry)
                 entityAAABB.isColliding = true;
                 entityBAABB.isColliding = true;
 
-                bool isPlayerA = registry.all_of<PlayerControllerComponent>(pair.first);
-                bool isPlayerB = registry.all_of<PlayerControllerComponent>(pair.second);
+                bool isMovableA = registry.all_of<LinearVelocityComponent>(pair.first);
+                bool isMovableB = registry.all_of<LinearVelocityComponent>(pair.second);
 
                 float penetrationXNegative = std::abs(worldMaxA.x - worldMinB.x);
                 float penetrationXPositive = std::abs(worldMaxB.x - worldMinA.x);
@@ -541,9 +541,15 @@ void CollisionSystem::update(entt::registry& registry)
 
                 glm::vec3 correction = std::abs(minPenetrationX) < std::abs(minPenetrationZ) ? glm::vec3{ minPenetrationX, 0, 0 } : glm::vec3{ 0, 0, minPenetrationZ };
 
-                if (isPlayerA)
+                if (isMovableA && isMovableB)
+                {
+                    entityATransform.position += (correction / 2.0f);
+                    entityBTransform.position -= (correction / 2.0f);
+                }
+                else if (isMovableA && !isMovableB)
                     entityATransform.position += correction;
-                else if (isPlayerB)
+
+                else if (isMovableB && !isMovableA)
                     entityBTransform.position -= correction;
 
                 ////collision sphere fix
