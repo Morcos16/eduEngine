@@ -437,6 +437,8 @@ bool CollisionSystem::SphereSphereTest(const glm::vec3& sphereCentrA, const glm:
 
     if (vecLength < radiusA + radiusB)
         return true;
+    else
+        return false;
 }
 
 bool CollisionSystem::AABBtoAABBTest(const glm::vec3& AABBminA, const glm::vec3& AABBminB, const glm::vec3& AABBmaxA, const glm::vec3& AABBmaxB)
@@ -462,16 +464,14 @@ bool CollisionSystem::AABBtoAABBTest(const glm::vec3& AABBminA, const glm::vec3&
 
 void CollisionSystem::update(entt::registry& registry)
 {
-    bvh.Build(registry);
-
-    auto potentialPairs = bvh.FindCollisionPair();
+    const int maxIterations = 5;
+    
 
     auto viewSphere = registry.view<
         SphereColliderComponent,
         TransformComponent
         >();
 
-    //temp search loop
     for (auto entity : viewSphere)
     {
         auto& sphereCol = viewSphere.get<SphereColliderComponent>(entity);
@@ -489,91 +489,91 @@ void CollisionSystem::update(entt::registry& registry)
         aabbCol.isColliding = false;
     }
     
-    for (const auto& pair : potentialPairs)
+    for (int i = 0; i < maxIterations; i++)
     {
-        entt::entity entityA = pair.first;
-        entt::entity entityB = pair.second;
+        bvh.Build(registry);
 
-        auto* entityASphere = registry.try_get<SphereColliderComponent>(entityA);
-        auto* entityBSphere = registry.try_get<SphereColliderComponent>(entityB);
+        bool collisionResolved = false;
+    
+        auto potentialPairs = bvh.FindCollisionPair();
 
-        auto& entityAAABB = registry.get<AABBColliderComponent>(entityA);
-        auto& entityBAABB = registry.get<AABBColliderComponent>(entityB);
-
-        auto& entityATransform = registry.get<TransformComponent>(entityA);
-        auto& entityBTransform = registry.get<TransformComponent>(entityB);
-
-        if (entityASphere == nullptr || entityBSphere == nullptr)
-            continue;
-
-        glm::vec3 sphereCenterA = (entityATransform.position + entityASphere->centerOffset);
-        glm::vec3 sphereCenterB = (entityBTransform.position + entityBSphere->centerOffset);
-
-        if (SphereSphereTest(sphereCenterA, sphereCenterB, entityASphere->radius, entityBSphere->radius))
+        for (const auto& pair : potentialPairs)
         {
+            entt::entity entityA = pair.first;
+            entt::entity entityB = pair.second;
+
+            auto* entityASphere = registry.try_get<SphereColliderComponent>(entityA);
+            auto* entityBSphere = registry.try_get<SphereColliderComponent>(entityB);
+
+            auto& entityAAABB = registry.get<AABBColliderComponent>(entityA);
+            auto& entityBAABB = registry.get<AABBColliderComponent>(entityB);
+
+            auto& entityATransform = registry.get<TransformComponent>(entityA);
+            auto& entityBTransform = registry.get<TransformComponent>(entityB);
+
+            if (entityASphere == nullptr || entityBSphere == nullptr)
+                continue;
+
+            glm::vec3 sphereCenterA = (entityATransform.position + entityASphere->centerOffset);
+            glm::vec3 sphereCenterB = (entityBTransform.position + entityBSphere->centerOffset);
+
+            if (SphereSphereTest(sphereCenterA, sphereCenterB, entityASphere->radius, entityBSphere->radius))
+            {
 
             
-            glm::vec3 worldMinA = entityATransform.position + entityAAABB.min;
-            glm::vec3 worldMaxA = entityATransform.position + entityAAABB.max;
+                glm::vec3 worldMinA = entityATransform.position + entityAAABB.min;
+                glm::vec3 worldMaxA = entityATransform.position + entityAAABB.max;
 
-            glm::vec3 worldMinB = entityBTransform.position + entityBAABB.min;
-            glm::vec3 worldMaxB = entityBTransform.position + entityBAABB.max;
+                glm::vec3 worldMinB = entityBTransform.position + entityBAABB.min;
+                glm::vec3 worldMaxB = entityBTransform.position + entityBAABB.max;
 
-            if (AABBtoAABBTest(worldMinA, worldMinB, worldMaxA, worldMaxB))
-            {
-                entityASphere->isColliding = true;
-                entityBSphere->isColliding = true;
-
-                entityAAABB.isColliding = true;
-                entityBAABB.isColliding = true;
-
-                bool isMovableA = registry.all_of<LinearVelocityComponent>(pair.first);
-                bool isMovableB = registry.all_of<LinearVelocityComponent>(pair.second);
-
-                float penetrationXNegative = std::abs(worldMaxA.x - worldMinB.x);
-                float penetrationXPositive = std::abs(worldMaxB.x - worldMinA.x);
-
-                float penetrationZNegative = std::abs(worldMaxA.z - worldMinB.z);
-                float penetrationZPositive = std::abs(worldMaxB.z - worldMinA.z);
-
-                float minPenetrationX = penetrationXNegative < penetrationXPositive ? -penetrationXNegative : penetrationXPositive;
-                float minPenetrationZ = penetrationZNegative < penetrationZPositive ? -penetrationZNegative : penetrationZPositive;
-
-                glm::vec3 correction = std::abs(minPenetrationX) < std::abs(minPenetrationZ) ? glm::vec3{ minPenetrationX, 0, 0 } : glm::vec3{ 0, 0, minPenetrationZ };
-
-                if (isMovableA && isMovableB)
+                if (AABBtoAABBTest(worldMinA, worldMinB, worldMaxA, worldMaxB))
                 {
-                    entityATransform.position += (correction / 2.0f);
-                    entityBTransform.position -= (correction / 2.0f);
+                    entityASphere->isColliding = true;
+                    entityBSphere->isColliding = true;
+
+                    entityAAABB.isColliding = true;
+                    entityBAABB.isColliding = true;
+
+                    bool isMovableA = registry.all_of<LinearVelocityComponent>(pair.first);
+                    bool isMovableB = registry.all_of<LinearVelocityComponent>(pair.second);
+
+                    float penetrationXNegative = std::abs(worldMaxA.x - worldMinB.x);
+                    float penetrationXPositive = std::abs(worldMaxB.x - worldMinA.x);
+
+                    float penetrationZNegative = std::abs(worldMaxA.z - worldMinB.z);
+                    float penetrationZPositive = std::abs(worldMaxB.z - worldMinA.z);
+
+                    float minPenetrationX = penetrationXNegative < penetrationXPositive ? -penetrationXNegative : penetrationXPositive;
+                    float minPenetrationZ = penetrationZNegative < penetrationZPositive ? -penetrationZNegative : penetrationZPositive;
+
+                    glm::vec3 correction = std::abs(minPenetrationX) < std::abs(minPenetrationZ) ? glm::vec3{ minPenetrationX, 0, 0 } : glm::vec3{ 0, 0, minPenetrationZ };
+
+                    if (isMovableA && isMovableB)
+                    {
+                        entityATransform.position += (correction / 2.0f);
+                        entityBTransform.position -= (correction / 2.0f);
+                        collisionResolved = true;
+                    }
+                    else if (isMovableA && !isMovableB)
+                    {
+                        entityATransform.position += correction;
+                        collisionResolved = true;
+                    }
+                    else if (isMovableB && !isMovableA)
+                    {
+                        entityBTransform.position -= correction;
+                        collisionResolved = true;
+                    }
                 }
-                else if (isMovableA && !isMovableB)
-                    entityATransform.position += correction;
-
-                else if (isMovableB && !isMovableA)
-                    entityBTransform.position -= correction;
-
-                ////collision sphere fix
-                //glm::vec3 direction = sphereCenterA - sphereCenterB;
-                //float distance = direction.length();
-                //float penetrationDepth = entityASphere->radius + entityBSphere->radius - distance;
-                //
-                //glm::vec3 directionNormalized;
-                //if (distance >= 0.0001f)
-                //    directionNormalized = glm::normalize(direction);
-                //else
-                //    directionNormalized = glm::vec3{ 1, 0, 0 };
-                //glm::vec3 correctionVec = directionNormalized * std::abs(penetrationDepth);
-
-                //if (isPlayerA)
-                //    entityATransform.position += correctionVec;
-                //else if (isPlayerB)
-                //    entityBTransform.position += correctionVec;
-
             }
+            else
+                continue;
         }
-        else
-            continue;
+        if (!collisionResolved)
+            break;
     }
+    bvh.Build(registry);
 }
 
 const BVH& CollisionSystem::GetBVH() const
