@@ -513,19 +513,56 @@ void CollisionSystem::update(entt::registry& registry)
         {
 
             
-            glm::vec3 wordlMinA = entityATransform.position + entityAAABB.min;
-            glm::vec3 wordlMaxA = entityATransform.position + entityAAABB.max;
+            glm::vec3 worldMinA = entityATransform.position + entityAAABB.min;
+            glm::vec3 worldMaxA = entityATransform.position + entityAAABB.max;
 
-            glm::vec3 wordlMinB = entityBTransform.position + entityBAABB.min;
-            glm::vec3 wordlMaxB = entityBTransform.position + entityBAABB.max;
+            glm::vec3 worldMinB = entityBTransform.position + entityBAABB.min;
+            glm::vec3 worldMaxB = entityBTransform.position + entityBAABB.max;
 
-            if (AABBtoAABBTest(wordlMinA, wordlMinB, wordlMaxA, wordlMaxB))
+            if (AABBtoAABBTest(worldMinA, worldMinB, worldMaxA, worldMaxB))
             {
                 entityASphere->isColliding = true;
                 entityBSphere->isColliding = true;
 
                 entityAAABB.isColliding = true;
                 entityBAABB.isColliding = true;
+
+                bool isPlayerA = registry.all_of<PlayerControllerComponent>(pair.first);
+                bool isPlayerB = registry.all_of<PlayerControllerComponent>(pair.second);
+
+                float penetrationXNegative = std::abs(worldMaxA.x - worldMinB.x);
+                float penetrationXPositive = std::abs(worldMaxB.x - worldMinA.x);
+
+                float penetrationZNegative = std::abs(worldMaxA.z - worldMinB.z);
+                float penetrationZPositive = std::abs(worldMaxB.z - worldMinA.z);
+
+                float minPenetrationX = penetrationXNegative < penetrationXPositive ? -penetrationXNegative : penetrationXPositive;
+                float minPenetrationZ = penetrationZNegative < penetrationZPositive ? -penetrationZNegative : penetrationZPositive;
+
+                glm::vec3 correction = std::abs(minPenetrationX) < std::abs(minPenetrationZ) ? glm::vec3{ minPenetrationX, 0, 0 } : glm::vec3{ 0, 0, minPenetrationZ };
+
+                if (isPlayerA)
+                    entityATransform.position += correction;
+                else if (isPlayerB)
+                    entityBTransform.position -= correction;
+
+                ////collision sphere fix
+                //glm::vec3 direction = sphereCenterA - sphereCenterB;
+                //float distance = direction.length();
+                //float penetrationDepth = entityASphere->radius + entityBSphere->radius - distance;
+                //
+                //glm::vec3 directionNormalized;
+                //if (distance >= 0.0001f)
+                //    directionNormalized = glm::normalize(direction);
+                //else
+                //    directionNormalized = glm::vec3{ 1, 0, 0 };
+                //glm::vec3 correctionVec = directionNormalized * std::abs(penetrationDepth);
+
+                //if (isPlayerA)
+                //    entityATransform.position += correctionVec;
+                //else if (isPlayerB)
+                //    entityBTransform.position += correctionVec;
+
             }
         }
         else
