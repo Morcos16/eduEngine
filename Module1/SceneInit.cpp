@@ -83,6 +83,8 @@ void SceneInit::Initialize(entt::registry& registry)
     horseAABBCol.max = glm::vec3(1.0f, 5.0f, 3.5f);
     horseAABBCol.isTrigger = false;
 
+    //auto& horseAnim = registry.emplace<AnimationComponent>(horse);
+
     registry.emplace<MeshComponent>(
         horse,
         horseMesh
@@ -117,6 +119,7 @@ void SceneInit::Initialize(entt::registry& registry)
 
     auto& horseTriggerType = registry.emplace<QuestTriggerComponent>(horseTrigger);
     horseTriggerType.type = QuestTriggerComponent::TriggerType::HorseInteraction;
+    horseTriggerType.targetEntity = horse;
 
 
     // Playable Amy

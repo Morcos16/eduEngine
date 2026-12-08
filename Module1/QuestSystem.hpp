@@ -25,10 +25,15 @@ private:
 	bool interactionKeyPreviouslyPressed = false;
 
 	entt::entity playerEntity = entt::null;
+	entt::entity horseEntity = entt::null;
+
+	float horseReactionTime = 0.0f;
+	float horseReactionDuration = 2.0f;
+	float horseOriginalRotation = 0.0f;
 
 public:
 	void OnNotify(const Event& event);
 
-	void update(entt::registry& registry, InputManagerPtr input, EventQueue& eventQueue);
+	void update(entt::registry& registry, InputManagerPtr input, EventQueue& eventQueue, float dt);
 };
 

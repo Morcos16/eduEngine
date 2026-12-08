@@ -5,6 +5,7 @@
 #include <memory>
 #include <glm/glm.hpp>
 #include <vector>
+#include <entt/entt.hpp>
 
 namespace eeng 
 {
@@ -105,6 +106,8 @@ struct QuestTriggerComponent
 	};
 
 	TriggerType type;
+
+	entt::entity targetEntity = entt::null;
 
 };
 #endif
