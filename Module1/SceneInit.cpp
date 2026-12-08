@@ -22,6 +22,7 @@ void SceneInit::Initialize(entt::registry& registry)
     auto grass = registry.create();
     auto horse = registry.create();
     auto horse2 = registry.create();
+    auto foodTrigger = registry.create();
 
        
     // Horse
@@ -35,6 +36,10 @@ void SceneInit::Initialize(entt::registry& registry)
     //fox
     auto foxMesh = std::make_shared<eeng::RenderableMesh>();
     foxMesh->load("assets/Animals/Fox.fbx", false);
+
+    //food trigger
+    auto foodTriggerMesh = std::make_shared<eeng::RenderableMesh>();
+    foodTriggerMesh->load("assets/Animals/Fox.fbx", false);
 
     // Character
     std::shared_ptr<eeng::RenderableMesh> characterMesh;
@@ -160,6 +165,26 @@ void SceneInit::Initialize(entt::registry& registry)
         fox,
         foxMesh
     );
+
+    //food trigger
+    auto& foodTriggerSphereCol = registry.emplace<SphereColliderComponent>(foodTrigger);
+    foodTriggerSphereCol.radius = 3.0;
+    foodTriggerSphereCol.centerOffset = glm::vec3(0, 1.0f, 0);
+    foodTriggerSphereCol.isTrigger = true;
+
+    auto& foodTriggerAABBCol = registry.emplace<AABBColliderComponent>(foodTrigger);
+    foodTriggerAABBCol.min = glm::vec3(-2.0f, 0.0f, -2.0f);
+    foodTriggerAABBCol.max = glm::vec3(2.0f, 2.0f, 2.0f);
+    foodTriggerAABBCol.isTrigger = true;
+
+    auto& foodTriggerTransform = registry.emplace<TransformComponent>(foodTrigger);
+    foodTriggerTransform.position = glm::vec3(30, 0, 30);
+    foodTriggerTransform.scale = glm::vec3(0.1f, 0.1f, 0.1f);
+    foodTriggerTransform.rotationY = 0.0f;
+
+    auto& foodTriggerType = registry.emplace<QuestTriggerComponent>(foodTrigger);
+    foodTriggerType.type = QuestTriggerComponent::TriggerType::Food;
+
 
     // Grass
     auto& grassTransform = registry.emplace<TransformComponent>(grass);

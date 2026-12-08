@@ -13,6 +13,7 @@
 #include "SceneInit.hpp"
 #include "GUISystem.hpp"
 #include "EventQueue.hpp"
+#include "QuestSystem.hpp"
 
 /// @brief A Game may hold, update and render 3D geometry and GUI elements
 class Game : public eeng::GameBase
@@ -62,6 +63,7 @@ private:
 
     EventQueue eventQueue;
     GUISystem guiSystem;
+    QuestSystem questSystem;
     // Camera
     Camera camera;
 

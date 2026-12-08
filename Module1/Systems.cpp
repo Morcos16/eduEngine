@@ -536,18 +536,14 @@ void CollisionSystem::update(entt::registry& registry, EventQueue& eventQueue)
                     bool isTriggerA = entityAAABB.isTrigger;
                     bool isTriggerB = entityBAABB.isTrigger;
 
+                    if (isTriggerA && isTriggerB)
+                        continue;
+
                     entityASphere->isColliding = true;
                     entityBSphere->isColliding = true;
 
                     entityAAABB.isColliding = true;
                     entityBAABB.isColliding = true;
-
-                    if (!alreadyEmitted)
-                    {
-                    }
-
-                    if (isTriggerA && isTriggerB)
-                        continue;
 
                     if (isTriggerA || isTriggerB)
                     {

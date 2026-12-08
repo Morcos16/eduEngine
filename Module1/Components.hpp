@@ -89,4 +89,16 @@ struct AABBColliderComponent
 	bool isColliding{ false };
 	bool isTrigger{ false };
 };
+
+struct QuestTriggerComponent
+{
+	enum class TriggerType
+	{
+		Food,
+		HorseInteraction
+	};
+
+	TriggerType type;
+
+};
 #endif

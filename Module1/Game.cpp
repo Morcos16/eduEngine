@@ -26,6 +26,7 @@ bool Game::init()
     eventQueue.RegisterObserver(&npcControllerSystem);
     eventQueue.RegisterObserver(&guiSystem);
     eventQueue.RegisterObserver(&animationSystem);
+    eventQueue.RegisterObserver(&questSystem);
 
     auto animationView = registry.view<AnimationComponent, PlayerControllerComponent>();
     for (auto entity : animationView)
@@ -119,6 +120,7 @@ void Game::update(
     cameraSystem.update(registry, input, camera);
 
     animationSystem.update(registry, deltaTime, eventQueue);
+    questSystem.update(registry);
     //updateCamera(input);
 
 
@@ -252,7 +254,7 @@ void Game::render(
         else
             shapeRenderer->push_states(ShapeRendering::Color4u::Green);
         shapeRenderer->push_states(sphereMatrix);
-        shapeRenderer->push_sphere_wireframe(sphereCol.centerOffset.y, sphereCol.radius);
+        shapeRenderer->push_sphere_wireframe(sphereCol.radius, sphereCol.radius);
         shapeRenderer->pop_states<glm::mat4>();
         shapeRenderer->pop_states<ShapeRendering::Color4u>();
     }
@@ -273,6 +275,8 @@ void Game::render(
 
         if (aabbCol.isColliding)
             shapeRenderer->push_states(ShapeRendering::Color4u::Red);
+        else if (aabbCol.isTrigger)
+            shapeRenderer->push_states(ShapeRendering::Color4u::Purple);
         else
             shapeRenderer->push_states(ShapeRendering::Color4u::Green);
         shapeRenderer->push_AABB(wordlMin, wordlMax);
@@ -458,4 +462,5 @@ void Game::destroy()
     eventQueue.UnregisterObserver(&npcControllerSystem);
     eventQueue.UnregisterObserver(&guiSystem);
     eventQueue.UnregisterObserver(&animationSystem);
+    eventQueue.UnregisterObserver(&questSystem);
 }
