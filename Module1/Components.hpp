@@ -72,6 +72,12 @@ struct AnimationComponent
 	float speed{ 0.0f };
 	float walkSpeed{ 4.0f };
 	float runSpeed{ 7.5f };
+
+	bool playingOneShot = false;
+	int oneShotAnimationIndex = -1;
+	float oneShotTime = 0.0f;
+	float oneShotDuration = 0.0f;
+	int feedingAnimationIndex = 3;
 };
 
 struct SphereColliderComponent

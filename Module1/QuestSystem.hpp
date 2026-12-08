@@ -24,9 +24,11 @@ private:
 
 	bool interactionKeyPreviouslyPressed = false;
 
+	entt::entity playerEntity = entt::null;
+
 public:
 	void OnNotify(const Event& event);
 
-	void update(entt::registry& registry, InputManagerPtr input);
+	void update(entt::registry& registry, InputManagerPtr input, EventQueue& eventQueue);
 };
 

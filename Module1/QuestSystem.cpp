@@ -10,7 +10,7 @@ void QuestSystem::OnNotify(const Event& event)
 	}
 }
 
-void QuestSystem::update(entt::registry& registry, InputManagerPtr input)
+void QuestSystem::update(entt::registry& registry, InputManagerPtr input, EventQueue& eventQueue)
 {
     playerNearHorse = false;
 
@@ -35,6 +35,7 @@ void QuestSystem::update(entt::registry& registry, InputManagerPtr input)
                     if (currentState == QuestState::BringFood && questTrigger->type == QuestTriggerComponent::TriggerType::HorseInteraction)
                     {
                         playerNearHorse = true;
+                        playerEntity = eventToProcess.otherEntity;
                     }
                 }
             }
@@ -53,6 +54,8 @@ void QuestSystem::update(entt::registry& registry, InputManagerPtr input)
         )
     {
         currentState = QuestState::Feeding;
+        Event feedReq(Event::EventType::PlayAnimationOnce, playerEntity, 3); //waving animation index is 3
+        eventQueue.AddToQueue(feedReq);
     }
     interactionKeyPreviouslyPressed = interactionKeyPressed;
 

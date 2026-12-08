@@ -20,6 +20,7 @@ public:
 		ChangeSpeedBlending,
 		ChangeBaseAnimation,
 		ChangeSecondaryAnimation,
+		PlayAnimationOnce,
 
 		//Confirmations
 		PlayerSpeedChanged,

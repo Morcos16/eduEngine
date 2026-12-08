@@ -306,6 +306,18 @@ void AnimationSystem::update(entt::registry& registry, float dt, EventQueue& eve
                 Event sendEvent(Event::EventType::SecondaryAnimationChanged, eventToProcess.id, reqValue);
                 eventQueue.AddToQueue(sendEvent);
             }
+
+            //feeding anim (waving)
+            if (std::holds_alternative<int>(eventToProcess.value) &&
+                animationComponent != nullptr &&
+                eventToProcess.eventType == Event::EventType::PlayAnimationOnce)
+            {
+                animationComponent->playingOneShot = true;
+                int reqValue = std::get<int>(eventToProcess.value);
+                animationComponent->oneShotAnimationIndex = reqValue;
+                animationComponent->oneShotTime = 0.0f;
+                animationComponent->oneShotDuration = 3.0f;
+            }
         }
     }
 
@@ -319,6 +331,22 @@ void AnimationSystem::update(entt::registry& registry, float dt, EventQueue& eve
 
         if (!mesh.mesh)
             continue;
+
+        if (animation.playingOneShot)
+        {
+            animation.oneShotTime += dt;
+            mesh.mesh->animate(
+                animation.oneShotAnimationIndex,
+                animation.oneShotTime
+            );
+            if (animation.oneShotTime >= animation.oneShotDuration)
+            {
+                animation.playingOneShot = false;
+                Event animEvent(Event::EventType::AnimationFinished, entity, animation.oneShotAnimationIndex);
+                eventQueue.AddToQueue(animEvent);
+            }
+            continue;
+        }
 
         animation.time += dt;
         auto* velocity = registry.try_get<LinearVelocityComponent>(entity);
@@ -426,6 +454,7 @@ void AnimationSystem::OnNotify(const Event& event)
         event.eventType == Event::EventType::ChangeBlendFactor || 
         event.eventType == Event::EventType::ChangeWalkSpeed || 
         event.eventType == Event::EventType::ChangeBaseAnimation || 
+        event.eventType == Event::EventType::PlayAnimationOnce || 
         event.eventType == Event::EventType::ChangeSecondaryAnimation)
     {
         localEventQueue.push(event);
