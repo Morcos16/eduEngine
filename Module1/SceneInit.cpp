@@ -83,7 +83,8 @@ void SceneInit::Initialize(entt::registry& registry)
     horseAABBCol.max = glm::vec3(1.0f, 5.0f, 3.5f);
     horseAABBCol.isTrigger = false;
 
-    //auto& horseAnim = registry.emplace<AnimationComponent>(horse);
+    auto& horseAnim = registry.emplace<AnimationComponent>(horse);
+    horseAnim.baseAnimation = 11;
 
     registry.emplace<MeshComponent>(
         horse,

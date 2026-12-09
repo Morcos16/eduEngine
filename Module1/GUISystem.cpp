@@ -4,7 +4,7 @@
 #include "Event.hpp"
 #include "Systems.hpp"
 #include "imgui.h"
-#include "components.hpp"
+#include "Components.hpp"
 
 #include <iostream>
 #include <string>
@@ -272,13 +272,13 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 	switch (cashedQuestState)
 	{
 	case QuestState::FindFood:
-		ImGui::Text("Find Food!");
+		ImGui::Text("Get free fod from the fox");
 		break;
 	case QuestState::BringFood:
-		ImGui::Text("Feed the horse!");
+		ImGui::Text("Feed the horse by pressing [ E ] near it");
 		break;
 	case QuestState::Feeding:
-		ImGui::Text("Feed the horse!");
+		ImGui::Text("Feeding...");
 		break;
 	case QuestState::HorseReaction:
 		ImGui::Text("Wait for horse reaction!");
