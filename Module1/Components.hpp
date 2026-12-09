@@ -110,4 +110,13 @@ struct QuestTriggerComponent
 	entt::entity targetEntity = entt::null;
 
 };
+
+enum class QuestState
+{
+	FindFood,
+	BringFood,
+	Feeding,
+	HorseReaction,
+	Completed
+};
 #endif

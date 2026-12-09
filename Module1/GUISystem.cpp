@@ -4,6 +4,7 @@
 #include "Event.hpp"
 #include "Systems.hpp"
 #include "imgui.h"
+#include "components.hpp"
 
 #include <iostream>
 #include <string>
@@ -108,6 +109,15 @@ void GUISystem::OnNotify(const Event& event)
 
 			float newSpeed = std::get<float>(event.value);
 			currentSpeed = newSpeed;
+		}
+
+		else if (event.eventType == Event::EventType::QuestStateChanged)
+		{
+			if (!std::holds_alternative<int>(event.value))
+				return;
+			
+			QuestState questState = static_cast<QuestState>(std::get<int>(event.value));
+			cashedQuestState = questState;
 		}
 	}
 }
@@ -255,5 +265,29 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 		currentSpeed
 	);
 	
+	ImGui::End();
+
+	ImGui::Begin("Quest");
+
+	switch (cashedQuestState)
+	{
+	case QuestState::FindFood:
+		ImGui::Text("Find Food!");
+		break;
+	case QuestState::BringFood:
+		ImGui::Text("Feed the horse!");
+		break;
+	case QuestState::Feeding:
+		ImGui::Text("Feed the horse!");
+		break;
+	case QuestState::HorseReaction:
+		ImGui::Text("Wait for horse reaction!");
+		break;
+	case QuestState::Completed:
+		ImGui::Text("Quest Completed!");
+		break;
+
+	}
+
 	ImGui::End();
 }

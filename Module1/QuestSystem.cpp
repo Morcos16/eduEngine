@@ -15,6 +15,7 @@ void QuestSystem::OnNotify(const Event& event)
 void QuestSystem::update(entt::registry& registry, InputManagerPtr input, EventQueue& eventQueue, float dt)
 {
     playerNearHorse = false;
+    QuestState previousState = currentState;
 
     while (!localEventQueue.empty())
     {
@@ -120,7 +121,11 @@ void QuestSystem::update(entt::registry& registry, InputManagerPtr input, EventQ
             }
         }
 
-
+    }
+    if (currentState != previousState)
+    {
+        Event event(Event::EventType::QuestStateChanged, playerEntity, static_cast<int>(currentState));
+        eventQueue.AddToQueue(event);
     }
 
 }

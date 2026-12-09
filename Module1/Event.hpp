@@ -35,7 +35,8 @@ public:
 		SpeedBlendingChanged,
 		BaseAnimationChanged,
 		SecondaryAnimationChanged,
-		CurrentSpeedChanged
+		CurrentSpeedChanged,
+		QuestStateChanged
 	};
 
 	EventType eventType;

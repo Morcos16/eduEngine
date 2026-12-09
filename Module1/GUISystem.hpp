@@ -2,6 +2,7 @@
 
 #include "Observer.hpp"
 #include "EventQueue.hpp"
+#include "Components.hpp"
 
 class GUISystem : public Observer
 {
@@ -29,6 +30,9 @@ private:
 	int secondaryAnimation = 2;
 
 	float currentSpeed = 0.0f;
+
+	//state
+	QuestState cashedQuestState = QuestState::FindFood;
 
 public:
 	void OnNotify(const Event& event) override;
