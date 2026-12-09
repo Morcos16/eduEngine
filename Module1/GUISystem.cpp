@@ -272,7 +272,7 @@ void GUISystem::renderUI(EventQueue& eventQueue)
 	switch (cashedQuestState)
 	{
 	case QuestState::FindFood:
-		ImGui::Text("Get free fod from the fox");
+		ImGui::Text("Get free food from the fox");
 		break;
 	case QuestState::BringFood:
 		ImGui::Text("Feed the horse by pressing [ E ] near it");
